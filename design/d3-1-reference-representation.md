@@ -2,6 +2,8 @@
 
 **Status:** Proposed implementation contract for D2-C1; not a language release.
 **Authority:** [D2-C1](d2-candidate-c1.md), Git blob `6fd493f2f7e53cfaee747dc0f51265ba64075e53`, especially §§2–7; main baseline `4205611d1ef5f387b1cbf47b96648726a310f292`. [D2.4 evidence](../research/evaluations/d2-4-consolidation.md) is experimental evidence, not another grammar.
+**Historical decision record:** D3.2 owner-approved grammar clarifications now reside in the current candidate; see [D3.2 syntax parser](../tools/reference_parser/README.md) for the exact supported revision and syntax-only API. The original D3.1 pins and fixture expectations below are retained as historical evidence.
+
 **Representation revision:** `d3-ast-1`. Grammar remains in D2-C1; do not copy it into another authoritative document.
 
 ## Parser choice
