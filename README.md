@@ -1,0 +1,28 @@
+# Controlled Software Primitive English (CSPE)
+
+A proposed open language standard for software specifications shared by humans and AI agents.
+
+CSPE aims to express complex software semantics through simple, composable, explicitly defined language primitives. It prioritizes semantic precision and human comprehension over brevity. Token efficiency, agent reliability and lower correction costs are research objectives, not established results.
+
+## Status
+
+**Discovery and design.** No normative CSPE language version, grammar, core vocabulary, parser or conformance suite has been released.
+
+## Start here
+
+- [Language design proposal](design/language-design.md) — research synthesis and proposed architecture.
+- [Research programme](research/README.md) — how the language will be investigated and evaluated.
+- [Roadmap](ROADMAP.md) — planned deliverables and progression.
+- [Contributing](CONTRIBUTING.md) — how to contribute evidence, examples and proposals.
+
+## Project scope
+
+- **Standard:** define common semantics, controlled vocabulary, and grammar.
+- **Toolchain:** support deterministic parsing, validation and conformance testing when the language design is sufficiently established.
+- **Agent integrations:** distribute shared skills and optional harness-specific plugins or extensions.
+
+The standard is independent of any agent harness, model or proprietary platform. Tools and integrations must follow the standard, not define it.
+
+## License
+
+Original project material is available under the [MIT license](LICENSE). Referenced third-party work remains subject to its own terms. CSPE does not claim affiliation with or certification by the referenced standards or projects.
