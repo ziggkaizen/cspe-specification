@@ -1,0 +1,931 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "D2-C1 proposed validated representation d3-ast-1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tree",
+    "references",
+    "term_types"
+  ],
+  "properties": {
+    "tree": {
+      "$ref": "#/$defs/fragment"
+    },
+    "references": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^/(?:[^~/]|~[01])+(?:/(?:[^~/]|~[01])+)*$"
+      },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "decl"
+            ],
+            "properties": {
+              "decl": {
+                "type": "string",
+                "pattern": "^/(?:[^~/]|~[01])+(?:/(?:[^~/]|~[01])+)*$"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "builtin"
+            ],
+            "properties": {
+              "builtin": {
+                "enum": [
+                  "Integer",
+                  "Bytes",
+                  "Text",
+                  "Event",
+                  "Snapshot",
+                  "INITIAL",
+                  "FINAL",
+                  "pre",
+                  "post",
+                  "before",
+                  "Time",
+                  "Seconds",
+                  "advance"
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "term_types": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^/(?:[^~/]|~[01])+(?:/(?:[^~/]|~[01])+)*$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+      }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "type": "integer",
+          "minimum": 0
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "name": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "text"
+      ],
+      "properties": {
+        "kind": {
+          "const": "name"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        }
+      }
+    },
+    "integer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integer"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(0|-?[1-9][0-9]*)$"
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integer"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "kind": {
+          "const": "quantity"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "unit": {
+          "enum": [
+            "bytes",
+            "seconds"
+          ]
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "kind": {
+          "const": "field"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name"
+      ],
+      "properties": {
+        "kind": {
+          "const": "entity"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "enum": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "members"
+      ],
+      "properties": {
+        "kind": {
+          "const": "enum"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "fields"
+      ],
+      "properties": {
+        "kind": {
+          "const": "record"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "sequence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "element_type"
+      ],
+      "properties": {
+        "kind": {
+          "const": "sequence"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "element_type": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "predicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "parameters"
+      ],
+      "properties": {
+        "kind": {
+          "const": "predicate"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "value": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "parameters",
+        "return_type"
+      ],
+      "properties": {
+        "kind": {
+          "const": "value"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1
+        },
+        "return_type": {
+          "$ref": "#/$defs/name"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "parameters"
+      ],
+      "properties": {
+        "kind": {
+          "const": "action"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "value_call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "callee",
+        "args"
+      ],
+      "properties": {
+        "kind": {
+          "const": "value_call"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "callee": {
+          "$ref": "#/$defs/name"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "predicate_call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "callee",
+        "args"
+      ],
+      "properties": {
+        "kind": {
+          "const": "predicate_call"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "callee": {
+          "$ref": "#/$defs/name"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "left",
+        "operator",
+        "right"
+      ],
+      "properties": {
+        "kind": {
+          "const": "comparison"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "left": {
+          "$ref": "#/$defs/term"
+        },
+        "operator": {
+          "enum": [
+            "=",
+            "!=",
+            "<",
+            "<=",
+            ">",
+            ">="
+          ]
+        },
+        "right": {
+          "$ref": "#/$defs/term"
+        }
+      }
+    },
+    "not": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "formula"
+      ],
+      "properties": {
+        "kind": {
+          "const": "not"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "formula": {
+          "$ref": "#/$defs/formula"
+        }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "formula"
+      ],
+      "properties": {
+        "kind": {
+          "const": "group"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "formula": {
+          "$ref": "#/$defs/formula"
+        }
+      }
+    },
+    "and": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "formulas"
+      ],
+      "properties": {
+        "kind": {
+          "const": "and"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formula"
+          },
+          "minItems": 2
+        }
+      }
+    },
+    "or": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "formulas"
+      ],
+      "properties": {
+        "kind": {
+          "const": "or"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "formulas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/formula"
+          },
+          "minItems": 2
+        }
+      }
+    },
+    "quantifier": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "span",
+            "quantifier",
+            "binder",
+            "domain",
+            "formula"
+          ],
+          "properties": {
+            "kind": {
+              "const": "quantifier"
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "quantifier": {
+              "enum": [
+                "FOR ALL",
+                "EXISTS"
+              ]
+            },
+            "binder": {
+              "$ref": "#/$defs/name"
+            },
+            "domain": {
+              "$ref": "#/$defs/name"
+            },
+            "formula": {
+              "$ref": "#/$defs/formula"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "span",
+            "quantifier",
+            "count",
+            "binder",
+            "domain",
+            "formula"
+          ],
+          "properties": {
+            "kind": {
+              "const": "quantifier"
+            },
+            "span": {
+              "$ref": "#/$defs/span"
+            },
+            "quantifier": {
+              "enum": [
+                "EXACTLY"
+              ]
+            },
+            "count": {
+              "$ref": "#/$defs/count"
+            },
+            "binder": {
+              "$ref": "#/$defs/name"
+            },
+            "domain": {
+              "$ref": "#/$defs/name"
+            },
+            "formula": {
+              "$ref": "#/$defs/formula"
+            }
+          }
+        }
+      ]
+    },
+    "for_all_clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "binder",
+        "domain",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "for_all_clause"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "binder": {
+          "$ref": "#/$defs/name"
+        },
+        "domain": {
+          "$ref": "#/$defs/name"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clause"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "if": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "condition",
+        "then_body",
+        "else_body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "if"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "condition": {
+          "$ref": "#/$defs/formula"
+        },
+        "then_body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clause"
+          },
+          "minItems": 1
+        },
+        "else_body": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/clause"
+              },
+              "minItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "must": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "formula"
+      ],
+      "properties": {
+        "kind": {
+          "const": "must"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "formula": {
+          "$ref": "#/$defs/formula"
+        }
+      }
+    },
+    "action_clause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "actor",
+        "modality",
+        "action",
+        "args"
+      ],
+      "properties": {
+        "kind": {
+          "const": "action_clause"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "actor": {
+          "$ref": "#/$defs/term"
+        },
+        "modality": {
+          "enum": [
+            "MUST",
+            "MUST NOT",
+            "MAY"
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/name"
+        },
+        "args": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 0
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "name",
+        "body"
+      ],
+      "properties": {
+        "kind": {
+          "const": "rule"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "body": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/clause"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "fragment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "span",
+        "declarations",
+        "rules"
+      ],
+      "properties": {
+        "kind": {
+          "const": "fragment"
+        },
+        "span": {
+          "$ref": "#/$defs/span"
+        },
+        "declarations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/declaration"
+          },
+          "minItems": 1
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "term": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/name"
+        },
+        {
+          "$ref": "#/$defs/integer"
+        },
+        {
+          "$ref": "#/$defs/quantity"
+        },
+        {
+          "$ref": "#/$defs/value_call"
+        }
+      ]
+    },
+    "formula": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/predicate_call"
+        },
+        {
+          "$ref": "#/$defs/comparison"
+        },
+        {
+          "$ref": "#/$defs/not"
+        },
+        {
+          "$ref": "#/$defs/group"
+        },
+        {
+          "$ref": "#/$defs/and"
+        },
+        {
+          "$ref": "#/$defs/or"
+        },
+        {
+          "$ref": "#/$defs/quantifier"
+        }
+      ]
+    },
+    "clause": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/for_all_clause"
+        },
+        {
+          "$ref": "#/$defs/if"
+        },
+        {
+          "$ref": "#/$defs/must"
+        },
+        {
+          "$ref": "#/$defs/action_clause"
+        }
+      ]
+    },
+    "declaration": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/entity"
+        },
+        {
+          "$ref": "#/$defs/enum"
+        },
+        {
+          "$ref": "#/$defs/record"
+        },
+        {
+          "$ref": "#/$defs/sequence"
+        },
+        {
+          "$ref": "#/$defs/predicate"
+        },
+        {
+          "$ref": "#/$defs/value"
+        },
+        {
+          "$ref": "#/$defs/action"
+        }
+      ]
+    }
+  }
+}
