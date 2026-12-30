@@ -6,14 +6,14 @@ CSPE aims to express complex software semantics through simple, composable, expl
 
 ## Status
 
-**Discovery and design.** No normative CSPE language version, grammar, core vocabulary, parser or conformance suite has been released.
+**Discovery and design.** No normative CSPE language version, grammar, core vocabulary, parser or conformance suite has yet been released.
 
 ## Start here
 
-- [Language design proposal](design/language-design.md) — research synthesis and proposed architecture.
-- [Research programme](research/README.md) — how the language will be investigated and evaluated.
-- [Roadmap](ROADMAP.md) — planned deliverables and progression.
-- [Contributing](CONTRIBUTING.md) — how to contribute evidence, examples and proposals.
+- [Language design proposal](design/language-design.md) - research synthesis and proposed architecture.
+- [Research programme](research/README.md) - how the language will be investigated and evaluated.
+- [Roadmap](ROADMAP.md) - planned deliverables and progression.
+- [Contributing](CONTRIBUTING.md) - how to contribute evidence, examples and proposals.
 
 ## Project scope
 
