@@ -11,6 +11,7 @@ CSPE aims to express complex software semantics through simple, composable, expl
 ## Start here
 
 - [Consolidated experimental candidate D2-C1](design/d2-candidate-c1.md) - current proposed grammar, interpretation and scope for D3, not a release.
+- [D3.1 reference representation](design/d3-1-reference-representation.md) - proposed AST, parser strategy and structural tooling contracts; no parser yet.
 - [Consolidation and corpus coverage](research/evaluations/d2-4-consolidation.md) - case exercises, limitations and tooling handoff.
 - [Language design proposal](design/language-design.md) - research synthesis and proposed architecture.
 - [Research programme](research/README.md) - how the language will be investigated and evaluated.

@@ -1,0 +1,3565 @@
+{
+  "representation": "d3-ast-1",
+  "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+  "cases": [
+    {
+      "id": "all-kinds",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nTYPE State ENUM READY, BUSY\nTYPE Entry RECORD label: Text, state: State\nTYPE Entries SEQUENCE Entry\nPREDICATE ready(User)\nVALUE state_of(User): State\nACTION start(User)\nACTION send(User, State)\nVALUE size(User): Bytes\nVALUE time_of(Event): Time\nRULE Gate:\n  FOR ALL u IN User:\n    IF (ready(u) AND NOT state_of(u) = BUSY):\n      u MUST start()\n      u MAY send(READY)\n    ELSE:\n      u MUST NOT send(BUSY)\n    MUST NOT EXISTS other IN User (ready(other))\n    MUST EXACTLY 0 other IN User (ready(other))\n    MUST FOR ALL other IN User (ready(other))\n    MUST ((ready(u)) OR size(u) >= 9007199254740993 bytes)\n    MUST -9007199254740993 < 0\n    MUST 1 != 2\n    MUST 1 <= 2\n    MUST 2 > 1\nRULE Clock:\n  FOR ALL e IN Event:\n    MUST advance(time_of(e), 30 seconds) >= time_of(e)\n    MUST pre(e) != post(e)\n    MUST INITIAL = FINAL\n    MUST NOT before(e, e)\n",
+      "expected": {
+        "status": "valid",
+        "exit_code": 0,
+        "ast": {
+          "tree": {
+            "kind": "fragment",
+            "span": [
+              0,
+              870
+            ],
+            "declarations": [
+              {
+                "kind": "entity",
+                "span": [
+                  0,
+                  16
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    5,
+                    9
+                  ],
+                  "text": "User"
+                }
+              },
+              {
+                "kind": "enum",
+                "span": [
+                  17,
+                  44
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    22,
+                    27
+                  ],
+                  "text": "State"
+                },
+                "members": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      33,
+                      38
+                    ],
+                    "text": "READY"
+                  },
+                  {
+                    "kind": "name",
+                    "span": [
+                      40,
+                      44
+                    ],
+                    "text": "BUSY"
+                  }
+                ]
+              },
+              {
+                "kind": "record",
+                "span": [
+                  45,
+                  88
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    50,
+                    55
+                  ],
+                  "text": "Entry"
+                },
+                "fields": [
+                  {
+                    "kind": "field",
+                    "span": [
+                      63,
+                      74
+                    ],
+                    "name": {
+                      "kind": "name",
+                      "span": [
+                        63,
+                        68
+                      ],
+                      "text": "label"
+                    },
+                    "type": {
+                      "kind": "name",
+                      "span": [
+                        70,
+                        74
+                      ],
+                      "text": "Text"
+                    }
+                  },
+                  {
+                    "kind": "field",
+                    "span": [
+                      76,
+                      88
+                    ],
+                    "name": {
+                      "kind": "name",
+                      "span": [
+                        76,
+                        81
+                      ],
+                      "text": "state"
+                    },
+                    "type": {
+                      "kind": "name",
+                      "span": [
+                        83,
+                        88
+                      ],
+                      "text": "State"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "sequence",
+                "span": [
+                  89,
+                  116
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    94,
+                    101
+                  ],
+                  "text": "Entries"
+                },
+                "element_type": {
+                  "kind": "name",
+                  "span": [
+                    111,
+                    116
+                  ],
+                  "text": "Entry"
+                }
+              },
+              {
+                "kind": "predicate",
+                "span": [
+                  117,
+                  138
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    127,
+                    132
+                  ],
+                  "text": "ready"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      133,
+                      137
+                    ],
+                    "text": "User"
+                  }
+                ]
+              },
+              {
+                "kind": "value",
+                "span": [
+                  139,
+                  166
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    145,
+                    153
+                  ],
+                  "text": "state_of"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      154,
+                      158
+                    ],
+                    "text": "User"
+                  }
+                ],
+                "return_type": {
+                  "kind": "name",
+                  "span": [
+                    161,
+                    166
+                  ],
+                  "text": "State"
+                }
+              },
+              {
+                "kind": "action",
+                "span": [
+                  167,
+                  185
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    174,
+                    179
+                  ],
+                  "text": "start"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      180,
+                      184
+                    ],
+                    "text": "User"
+                  }
+                ]
+              },
+              {
+                "kind": "action",
+                "span": [
+                  186,
+                  210
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    193,
+                    197
+                  ],
+                  "text": "send"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      198,
+                      202
+                    ],
+                    "text": "User"
+                  },
+                  {
+                    "kind": "name",
+                    "span": [
+                      204,
+                      209
+                    ],
+                    "text": "State"
+                  }
+                ]
+              },
+              {
+                "kind": "value",
+                "span": [
+                  211,
+                  234
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    217,
+                    221
+                  ],
+                  "text": "size"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      222,
+                      226
+                    ],
+                    "text": "User"
+                  }
+                ],
+                "return_type": {
+                  "kind": "name",
+                  "span": [
+                    229,
+                    234
+                  ],
+                  "text": "Bytes"
+                }
+              },
+              {
+                "kind": "value",
+                "span": [
+                  235,
+                  261
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    241,
+                    248
+                  ],
+                  "text": "time_of"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      249,
+                      254
+                    ],
+                    "text": "Event"
+                  }
+                ],
+                "return_type": {
+                  "kind": "name",
+                  "span": [
+                    257,
+                    261
+                  ],
+                  "text": "Time"
+                }
+              }
+            ],
+            "rules": [
+              {
+                "kind": "rule",
+                "span": [
+                  262,
+                  702
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    267,
+                    271
+                  ],
+                  "text": "Gate"
+                },
+                "body": [
+                  {
+                    "kind": "for_all_clause",
+                    "span": [
+                      275,
+                      702
+                    ],
+                    "binder": {
+                      "kind": "name",
+                      "span": [
+                        283,
+                        284
+                      ],
+                      "text": "u"
+                    },
+                    "domain": {
+                      "kind": "name",
+                      "span": [
+                        288,
+                        292
+                      ],
+                      "text": "User"
+                    },
+                    "body": [
+                      {
+                        "kind": "if",
+                        "span": [
+                          298,
+                          422
+                        ],
+                        "condition": {
+                          "kind": "and",
+                          "span": [
+                            301,
+                            338
+                          ],
+                          "formulas": [
+                            {
+                              "kind": "predicate_call",
+                              "span": [
+                                302,
+                                310
+                              ],
+                              "callee": {
+                                "kind": "name",
+                                "span": [
+                                  302,
+                                  307
+                                ],
+                                "text": "ready"
+                              },
+                              "args": [
+                                {
+                                  "kind": "name",
+                                  "span": [
+                                    308,
+                                    309
+                                  ],
+                                  "text": "u"
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "not",
+                              "span": [
+                                315,
+                                337
+                              ],
+                              "formula": {
+                                "kind": "comparison",
+                                "span": [
+                                  319,
+                                  337
+                                ],
+                                "left": {
+                                  "kind": "value_call",
+                                  "span": [
+                                    319,
+                                    330
+                                  ],
+                                  "callee": {
+                                    "kind": "name",
+                                    "span": [
+                                      319,
+                                      327
+                                    ],
+                                    "text": "state_of"
+                                  },
+                                  "args": [
+                                    {
+                                      "kind": "name",
+                                      "span": [
+                                        328,
+                                        329
+                                      ],
+                                      "text": "u"
+                                    }
+                                  ]
+                                },
+                                "operator": "=",
+                                "right": {
+                                  "kind": "name",
+                                  "span": [
+                                    333,
+                                    337
+                                  ],
+                                  "text": "BUSY"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "then_body": [
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              346,
+                              360
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                346,
+                                347
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MUST",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                353,
+                                358
+                              ],
+                              "text": "start"
+                            },
+                            "args": []
+                          },
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              367,
+                              384
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                367,
+                                368
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MAY",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                373,
+                                377
+                              ],
+                              "text": "send"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  378,
+                                  383
+                                ],
+                                "text": "READY"
+                              }
+                            ]
+                          }
+                        ],
+                        "else_body": [
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              401,
+                              422
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                401,
+                                402
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MUST NOT",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                412,
+                                416
+                              ],
+                              "text": "send"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  417,
+                                  421
+                                ],
+                                "text": "BUSY"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          427,
+                          471
+                        ],
+                        "formula": {
+                          "kind": "not",
+                          "span": [
+                            432,
+                            471
+                          ],
+                          "formula": {
+                            "kind": "quantifier",
+                            "span": [
+                              436,
+                              471
+                            ],
+                            "quantifier": "EXISTS",
+                            "binder": {
+                              "kind": "name",
+                              "span": [
+                                443,
+                                448
+                              ],
+                              "text": "other"
+                            },
+                            "domain": {
+                              "kind": "name",
+                              "span": [
+                                452,
+                                456
+                              ],
+                              "text": "User"
+                            },
+                            "formula": {
+                              "kind": "predicate_call",
+                              "span": [
+                                458,
+                                470
+                              ],
+                              "callee": {
+                                "kind": "name",
+                                "span": [
+                                  458,
+                                  463
+                                ],
+                                "text": "ready"
+                              },
+                              "args": [
+                                {
+                                  "kind": "name",
+                                  "span": [
+                                    464,
+                                    469
+                                  ],
+                                  "text": "other"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          476,
+                          519
+                        ],
+                        "formula": {
+                          "kind": "quantifier",
+                          "span": [
+                            481,
+                            519
+                          ],
+                          "quantifier": "EXACTLY",
+                          "count": {
+                            "kind": "integer",
+                            "span": [
+                              489,
+                              490
+                            ],
+                            "value": "0"
+                          },
+                          "binder": {
+                            "kind": "name",
+                            "span": [
+                              491,
+                              496
+                            ],
+                            "text": "other"
+                          },
+                          "domain": {
+                            "kind": "name",
+                            "span": [
+                              500,
+                              504
+                            ],
+                            "text": "User"
+                          },
+                          "formula": {
+                            "kind": "predicate_call",
+                            "span": [
+                              506,
+                              518
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                506,
+                                511
+                              ],
+                              "text": "ready"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  512,
+                                  517
+                                ],
+                                "text": "other"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          524,
+                          565
+                        ],
+                        "formula": {
+                          "kind": "quantifier",
+                          "span": [
+                            529,
+                            565
+                          ],
+                          "quantifier": "FOR ALL",
+                          "binder": {
+                            "kind": "name",
+                            "span": [
+                              537,
+                              542
+                            ],
+                            "text": "other"
+                          },
+                          "domain": {
+                            "kind": "name",
+                            "span": [
+                              546,
+                              550
+                            ],
+                            "text": "User"
+                          },
+                          "formula": {
+                            "kind": "predicate_call",
+                            "span": [
+                              552,
+                              564
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                552,
+                                557
+                              ],
+                              "text": "ready"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  558,
+                                  563
+                                ],
+                                "text": "other"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          570,
+                          624
+                        ],
+                        "formula": {
+                          "kind": "or",
+                          "span": [
+                            575,
+                            624
+                          ],
+                          "formulas": [
+                            {
+                              "kind": "group",
+                              "span": [
+                                576,
+                                586
+                              ],
+                              "formula": {
+                                "kind": "predicate_call",
+                                "span": [
+                                  577,
+                                  585
+                                ],
+                                "callee": {
+                                  "kind": "name",
+                                  "span": [
+                                    577,
+                                    582
+                                  ],
+                                  "text": "ready"
+                                },
+                                "args": [
+                                  {
+                                    "kind": "name",
+                                    "span": [
+                                      583,
+                                      584
+                                    ],
+                                    "text": "u"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "comparison",
+                              "span": [
+                                590,
+                                623
+                              ],
+                              "left": {
+                                "kind": "value_call",
+                                "span": [
+                                  590,
+                                  597
+                                ],
+                                "callee": {
+                                  "kind": "name",
+                                  "span": [
+                                    590,
+                                    594
+                                  ],
+                                  "text": "size"
+                                },
+                                "args": [
+                                  {
+                                    "kind": "name",
+                                    "span": [
+                                      595,
+                                      596
+                                    ],
+                                    "text": "u"
+                                  }
+                                ]
+                              },
+                              "operator": ">=",
+                              "right": {
+                                "kind": "quantity",
+                                "span": [
+                                  601,
+                                  623
+                                ],
+                                "value": "9007199254740993",
+                                "unit": "bytes"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          629,
+                          655
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            634,
+                            655
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              634,
+                              651
+                            ],
+                            "value": "-9007199254740993"
+                          },
+                          "operator": "<",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              654,
+                              655
+                            ],
+                            "value": "0"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          660,
+                          671
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            665,
+                            671
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              665,
+                              666
+                            ],
+                            "value": "1"
+                          },
+                          "operator": "!=",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              670,
+                              671
+                            ],
+                            "value": "2"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          676,
+                          687
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            681,
+                            687
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              681,
+                              682
+                            ],
+                            "value": "1"
+                          },
+                          "operator": "<=",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              686,
+                              687
+                            ],
+                            "value": "2"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          692,
+                          702
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            697,
+                            702
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              697,
+                              698
+                            ],
+                            "value": "2"
+                          },
+                          "operator": ">",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              701,
+                              702
+                            ],
+                            "value": "1"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "rule",
+                "span": [
+                  703,
+                  869
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    708,
+                    713
+                  ],
+                  "text": "Clock"
+                },
+                "body": [
+                  {
+                    "kind": "for_all_clause",
+                    "span": [
+                      717,
+                      869
+                    ],
+                    "binder": {
+                      "kind": "name",
+                      "span": [
+                        725,
+                        726
+                      ],
+                      "text": "e"
+                    },
+                    "domain": {
+                      "kind": "name",
+                      "span": [
+                        730,
+                        735
+                      ],
+                      "text": "Event"
+                    },
+                    "body": [
+                      {
+                        "kind": "must",
+                        "span": [
+                          741,
+                          791
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            746,
+                            791
+                          ],
+                          "left": {
+                            "kind": "value_call",
+                            "span": [
+                              746,
+                              777
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                746,
+                                753
+                              ],
+                              "text": "advance"
+                            },
+                            "args": [
+                              {
+                                "kind": "value_call",
+                                "span": [
+                                  754,
+                                  764
+                                ],
+                                "callee": {
+                                  "kind": "name",
+                                  "span": [
+                                    754,
+                                    761
+                                  ],
+                                  "text": "time_of"
+                                },
+                                "args": [
+                                  {
+                                    "kind": "name",
+                                    "span": [
+                                      762,
+                                      763
+                                    ],
+                                    "text": "e"
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "quantity",
+                                "span": [
+                                  766,
+                                  776
+                                ],
+                                "value": "30",
+                                "unit": "seconds"
+                              }
+                            ]
+                          },
+                          "operator": ">=",
+                          "right": {
+                            "kind": "value_call",
+                            "span": [
+                              781,
+                              791
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                781,
+                                788
+                              ],
+                              "text": "time_of"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  789,
+                                  790
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          796,
+                          818
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            801,
+                            818
+                          ],
+                          "left": {
+                            "kind": "value_call",
+                            "span": [
+                              801,
+                              807
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                801,
+                                804
+                              ],
+                              "text": "pre"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  805,
+                                  806
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          },
+                          "operator": "!=",
+                          "right": {
+                            "kind": "value_call",
+                            "span": [
+                              811,
+                              818
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                811,
+                                815
+                              ],
+                              "text": "post"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  816,
+                                  817
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          823,
+                          843
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            828,
+                            843
+                          ],
+                          "left": {
+                            "kind": "name",
+                            "span": [
+                              828,
+                              835
+                            ],
+                            "text": "INITIAL"
+                          },
+                          "operator": "=",
+                          "right": {
+                            "kind": "name",
+                            "span": [
+                              838,
+                              843
+                            ],
+                            "text": "FINAL"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          848,
+                          869
+                        ],
+                        "formula": {
+                          "kind": "not",
+                          "span": [
+                            853,
+                            869
+                          ],
+                          "formula": {
+                            "kind": "predicate_call",
+                            "span": [
+                              857,
+                              869
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                857,
+                                863
+                              ],
+                              "text": "before"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  864,
+                                  865
+                                ],
+                                "text": "e"
+                              },
+                              {
+                                "kind": "name",
+                                "span": [
+                                  867,
+                                  868
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "references": {
+            "/declarations/2/fields/0/type": {
+              "builtin": "Text"
+            },
+            "/declarations/2/fields/1/type": {
+              "decl": "/declarations/1/name"
+            },
+            "/declarations/3/element_type": {
+              "decl": "/declarations/2/name"
+            },
+            "/declarations/4/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/5/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/5/return_type": {
+              "decl": "/declarations/1/name"
+            },
+            "/declarations/6/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/7/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/7/parameters/1": {
+              "decl": "/declarations/1/name"
+            },
+            "/declarations/8/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/8/return_type": {
+              "builtin": "Bytes"
+            },
+            "/declarations/9/parameters/0": {
+              "builtin": "Event"
+            },
+            "/declarations/9/return_type": {
+              "builtin": "Time"
+            },
+            "/rules/0/body/0/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/0/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/0/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left/callee": {
+              "decl": "/declarations/5/name"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/right": {
+              "decl": "/declarations/1/members/1"
+            },
+            "/rules/0/body/0/body/0/then_body/0/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/then_body/0/action": {
+              "decl": "/declarations/6/name"
+            },
+            "/rules/0/body/0/body/0/then_body/1/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/then_body/1/action": {
+              "decl": "/declarations/7/name"
+            },
+            "/rules/0/body/0/body/0/then_body/1/args/0": {
+              "decl": "/declarations/1/members/0"
+            },
+            "/rules/0/body/0/body/0/else_body/0/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/else_body/0/action": {
+              "decl": "/declarations/7/name"
+            },
+            "/rules/0/body/0/body/0/else_body/0/args/0": {
+              "decl": "/declarations/1/members/1"
+            },
+            "/rules/0/body/0/body/1/formula/formula/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/1/formula/formula/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/1/formula/formula/formula/args/0": {
+              "decl": "/rules/0/body/0/body/1/formula/formula/binder"
+            },
+            "/rules/0/body/0/body/2/formula/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/2/formula/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/2/formula/formula/args/0": {
+              "decl": "/rules/0/body/0/body/2/formula/binder"
+            },
+            "/rules/0/body/0/body/3/formula/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/3/formula/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/3/formula/formula/args/0": {
+              "decl": "/rules/0/body/0/body/3/formula/binder"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/0/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/0/formula/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/1/left/callee": {
+              "decl": "/declarations/8/name"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/1/left/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/1/body/0/domain": {
+              "builtin": "Event"
+            },
+            "/rules/1/body/0/body/0/formula/left/callee": {
+              "builtin": "advance"
+            },
+            "/rules/1/body/0/body/0/formula/left/args/0/callee": {
+              "decl": "/declarations/9/name"
+            },
+            "/rules/1/body/0/body/0/formula/left/args/0/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/0/formula/right/callee": {
+              "decl": "/declarations/9/name"
+            },
+            "/rules/1/body/0/body/0/formula/right/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/1/formula/left/callee": {
+              "builtin": "pre"
+            },
+            "/rules/1/body/0/body/1/formula/left/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/1/formula/right/callee": {
+              "builtin": "post"
+            },
+            "/rules/1/body/0/body/1/formula/right/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/2/formula/left": {
+              "builtin": "INITIAL"
+            },
+            "/rules/1/body/0/body/2/formula/right": {
+              "builtin": "FINAL"
+            },
+            "/rules/1/body/0/body/3/formula/formula/callee": {
+              "builtin": "before"
+            },
+            "/rules/1/body/0/body/3/formula/formula/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/3/formula/formula/args/1": {
+              "decl": "/rules/1/body/0/binder"
+            }
+          },
+          "term_types": {
+            "/rules/0/body/0/body/0/condition/formulas/0/args/0": "User",
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left": "State",
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left/args/0": "User",
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/right": "State",
+            "/rules/0/body/0/body/0/then_body/0/actor": "User",
+            "/rules/0/body/0/body/0/then_body/1/actor": "User",
+            "/rules/0/body/0/body/0/then_body/1/args/0": "State",
+            "/rules/0/body/0/body/0/else_body/0/actor": "User",
+            "/rules/0/body/0/body/0/else_body/0/args/0": "State",
+            "/rules/0/body/0/body/1/formula/formula/formula/args/0": "User",
+            "/rules/0/body/0/body/2/formula/formula/args/0": "User",
+            "/rules/0/body/0/body/3/formula/formula/args/0": "User",
+            "/rules/0/body/0/body/4/formula/formulas/0/formula/args/0": "User",
+            "/rules/0/body/0/body/4/formula/formulas/1/left": "Bytes",
+            "/rules/0/body/0/body/4/formula/formulas/1/left/args/0": "User",
+            "/rules/0/body/0/body/4/formula/formulas/1/right": "Bytes",
+            "/rules/0/body/0/body/5/formula/left": "Integer",
+            "/rules/0/body/0/body/5/formula/right": "Integer",
+            "/rules/0/body/0/body/6/formula/left": "Integer",
+            "/rules/0/body/0/body/6/formula/right": "Integer",
+            "/rules/0/body/0/body/7/formula/left": "Integer",
+            "/rules/0/body/0/body/7/formula/right": "Integer",
+            "/rules/0/body/0/body/8/formula/left": "Integer",
+            "/rules/0/body/0/body/8/formula/right": "Integer",
+            "/rules/1/body/0/body/0/formula/left": "Time",
+            "/rules/1/body/0/body/0/formula/left/args/0": "Time",
+            "/rules/1/body/0/body/0/formula/left/args/0/args/0": "Event",
+            "/rules/1/body/0/body/0/formula/left/args/1": "Seconds",
+            "/rules/1/body/0/body/0/formula/right": "Time",
+            "/rules/1/body/0/body/0/formula/right/args/0": "Event",
+            "/rules/1/body/0/body/1/formula/left": "Snapshot",
+            "/rules/1/body/0/body/1/formula/left/args/0": "Event",
+            "/rules/1/body/0/body/1/formula/right": "Snapshot",
+            "/rules/1/body/0/body/1/formula/right/args/0": "Event",
+            "/rules/1/body/0/body/2/formula/left": "Snapshot",
+            "/rules/1/body/0/body/2/formula/right": "Snapshot",
+            "/rules/1/body/0/body/3/formula/formula/args/0": "Event",
+            "/rules/1/body/0/body/3/formula/formula/args/1": "Event"
+          }
+        }
+      }
+    },
+    {
+      "id": "all-kinds-wrapped-crlf",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\r\nTYPE State ENUM READY, BUSY\r\nTYPE Entry RECORD label: Text, state: State\r\nTYPE Entries SEQUENCE Entry\r\nPREDICATE ready(User)\r\nVALUE state_of(User): State\r\nACTION start(User)\r\nACTION send(User, State)\r\nVALUE size(User): Bytes\r\nVALUE time_of(Event): Time\r\nRULE Gate:\r\n  FOR ALL u IN User:\r\n    IF (ready(u)\r\n      AND NOT state_of(u) = BUSY):\r\n      u MUST start()\r\n      u MAY send(READY)\r\n    ELSE:\r\n      u MUST NOT send(BUSY)\r\n    MUST NOT EXISTS other IN User (ready(other))\r\n    MUST EXACTLY 0 other IN User (ready(other))\r\n    MUST FOR ALL other IN User (ready(other))\r\n    MUST ((ready(u)) OR size(u) >= 9007199254740993 bytes)\r\n    MUST -9007199254740993 < 0\r\n    MUST 1 != 2\r\n    MUST 1 <= 2\r\n    MUST 2 > 1\r\nRULE Clock:\r\n  FOR ALL e IN Event:\r\n    MUST advance(time_of(e), 30 seconds) >= time_of(e)\r\n    MUST pre(e) != post(e)\r\n    MUST INITIAL = FINAL\r\n    MUST NOT before(e, e)\r\n",
+      "expected": {
+        "status": "valid",
+        "exit_code": 0,
+        "ast": {
+          "tree": {
+            "kind": "fragment",
+            "span": [
+              0,
+              908
+            ],
+            "declarations": [
+              {
+                "kind": "entity",
+                "span": [
+                  0,
+                  16
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    5,
+                    9
+                  ],
+                  "text": "User"
+                }
+              },
+              {
+                "kind": "enum",
+                "span": [
+                  18,
+                  45
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    23,
+                    28
+                  ],
+                  "text": "State"
+                },
+                "members": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      34,
+                      39
+                    ],
+                    "text": "READY"
+                  },
+                  {
+                    "kind": "name",
+                    "span": [
+                      41,
+                      45
+                    ],
+                    "text": "BUSY"
+                  }
+                ]
+              },
+              {
+                "kind": "record",
+                "span": [
+                  47,
+                  90
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    52,
+                    57
+                  ],
+                  "text": "Entry"
+                },
+                "fields": [
+                  {
+                    "kind": "field",
+                    "span": [
+                      65,
+                      76
+                    ],
+                    "name": {
+                      "kind": "name",
+                      "span": [
+                        65,
+                        70
+                      ],
+                      "text": "label"
+                    },
+                    "type": {
+                      "kind": "name",
+                      "span": [
+                        72,
+                        76
+                      ],
+                      "text": "Text"
+                    }
+                  },
+                  {
+                    "kind": "field",
+                    "span": [
+                      78,
+                      90
+                    ],
+                    "name": {
+                      "kind": "name",
+                      "span": [
+                        78,
+                        83
+                      ],
+                      "text": "state"
+                    },
+                    "type": {
+                      "kind": "name",
+                      "span": [
+                        85,
+                        90
+                      ],
+                      "text": "State"
+                    }
+                  }
+                ]
+              },
+              {
+                "kind": "sequence",
+                "span": [
+                  92,
+                  119
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    97,
+                    104
+                  ],
+                  "text": "Entries"
+                },
+                "element_type": {
+                  "kind": "name",
+                  "span": [
+                    114,
+                    119
+                  ],
+                  "text": "Entry"
+                }
+              },
+              {
+                "kind": "predicate",
+                "span": [
+                  121,
+                  142
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    131,
+                    136
+                  ],
+                  "text": "ready"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      137,
+                      141
+                    ],
+                    "text": "User"
+                  }
+                ]
+              },
+              {
+                "kind": "value",
+                "span": [
+                  144,
+                  171
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    150,
+                    158
+                  ],
+                  "text": "state_of"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      159,
+                      163
+                    ],
+                    "text": "User"
+                  }
+                ],
+                "return_type": {
+                  "kind": "name",
+                  "span": [
+                    166,
+                    171
+                  ],
+                  "text": "State"
+                }
+              },
+              {
+                "kind": "action",
+                "span": [
+                  173,
+                  191
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    180,
+                    185
+                  ],
+                  "text": "start"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      186,
+                      190
+                    ],
+                    "text": "User"
+                  }
+                ]
+              },
+              {
+                "kind": "action",
+                "span": [
+                  193,
+                  217
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    200,
+                    204
+                  ],
+                  "text": "send"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      205,
+                      209
+                    ],
+                    "text": "User"
+                  },
+                  {
+                    "kind": "name",
+                    "span": [
+                      211,
+                      216
+                    ],
+                    "text": "State"
+                  }
+                ]
+              },
+              {
+                "kind": "value",
+                "span": [
+                  219,
+                  242
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    225,
+                    229
+                  ],
+                  "text": "size"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      230,
+                      234
+                    ],
+                    "text": "User"
+                  }
+                ],
+                "return_type": {
+                  "kind": "name",
+                  "span": [
+                    237,
+                    242
+                  ],
+                  "text": "Bytes"
+                }
+              },
+              {
+                "kind": "value",
+                "span": [
+                  244,
+                  270
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    250,
+                    257
+                  ],
+                  "text": "time_of"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      258,
+                      263
+                    ],
+                    "text": "Event"
+                  }
+                ],
+                "return_type": {
+                  "kind": "name",
+                  "span": [
+                    266,
+                    270
+                  ],
+                  "text": "Time"
+                }
+              }
+            ],
+            "rules": [
+              {
+                "kind": "rule",
+                "span": [
+                  272,
+                  733
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    277,
+                    281
+                  ],
+                  "text": "Gate"
+                },
+                "body": [
+                  {
+                    "kind": "for_all_clause",
+                    "span": [
+                      286,
+                      733
+                    ],
+                    "binder": {
+                      "kind": "name",
+                      "span": [
+                        294,
+                        295
+                      ],
+                      "text": "u"
+                    },
+                    "domain": {
+                      "kind": "name",
+                      "span": [
+                        299,
+                        303
+                      ],
+                      "text": "User"
+                    },
+                    "body": [
+                      {
+                        "kind": "if",
+                        "span": [
+                          310,
+                          445
+                        ],
+                        "condition": {
+                          "kind": "and",
+                          "span": [
+                            313,
+                            357
+                          ],
+                          "formulas": [
+                            {
+                              "kind": "predicate_call",
+                              "span": [
+                                314,
+                                322
+                              ],
+                              "callee": {
+                                "kind": "name",
+                                "span": [
+                                  314,
+                                  319
+                                ],
+                                "text": "ready"
+                              },
+                              "args": [
+                                {
+                                  "kind": "name",
+                                  "span": [
+                                    320,
+                                    321
+                                  ],
+                                  "text": "u"
+                                }
+                              ]
+                            },
+                            {
+                              "kind": "not",
+                              "span": [
+                                334,
+                                356
+                              ],
+                              "formula": {
+                                "kind": "comparison",
+                                "span": [
+                                  338,
+                                  356
+                                ],
+                                "left": {
+                                  "kind": "value_call",
+                                  "span": [
+                                    338,
+                                    349
+                                  ],
+                                  "callee": {
+                                    "kind": "name",
+                                    "span": [
+                                      338,
+                                      346
+                                    ],
+                                    "text": "state_of"
+                                  },
+                                  "args": [
+                                    {
+                                      "kind": "name",
+                                      "span": [
+                                        347,
+                                        348
+                                      ],
+                                      "text": "u"
+                                    }
+                                  ]
+                                },
+                                "operator": "=",
+                                "right": {
+                                  "kind": "name",
+                                  "span": [
+                                    352,
+                                    356
+                                  ],
+                                  "text": "BUSY"
+                                }
+                              }
+                            }
+                          ]
+                        },
+                        "then_body": [
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              366,
+                              380
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                366,
+                                367
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MUST",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                373,
+                                378
+                              ],
+                              "text": "start"
+                            },
+                            "args": []
+                          },
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              388,
+                              405
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                388,
+                                389
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MAY",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                394,
+                                398
+                              ],
+                              "text": "send"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  399,
+                                  404
+                                ],
+                                "text": "READY"
+                              }
+                            ]
+                          }
+                        ],
+                        "else_body": [
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              424,
+                              445
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                424,
+                                425
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MUST NOT",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                435,
+                                439
+                              ],
+                              "text": "send"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  440,
+                                  444
+                                ],
+                                "text": "BUSY"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          451,
+                          495
+                        ],
+                        "formula": {
+                          "kind": "not",
+                          "span": [
+                            456,
+                            495
+                          ],
+                          "formula": {
+                            "kind": "quantifier",
+                            "span": [
+                              460,
+                              495
+                            ],
+                            "quantifier": "EXISTS",
+                            "binder": {
+                              "kind": "name",
+                              "span": [
+                                467,
+                                472
+                              ],
+                              "text": "other"
+                            },
+                            "domain": {
+                              "kind": "name",
+                              "span": [
+                                476,
+                                480
+                              ],
+                              "text": "User"
+                            },
+                            "formula": {
+                              "kind": "predicate_call",
+                              "span": [
+                                482,
+                                494
+                              ],
+                              "callee": {
+                                "kind": "name",
+                                "span": [
+                                  482,
+                                  487
+                                ],
+                                "text": "ready"
+                              },
+                              "args": [
+                                {
+                                  "kind": "name",
+                                  "span": [
+                                    488,
+                                    493
+                                  ],
+                                  "text": "other"
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          501,
+                          544
+                        ],
+                        "formula": {
+                          "kind": "quantifier",
+                          "span": [
+                            506,
+                            544
+                          ],
+                          "quantifier": "EXACTLY",
+                          "count": {
+                            "kind": "integer",
+                            "span": [
+                              514,
+                              515
+                            ],
+                            "value": "0"
+                          },
+                          "binder": {
+                            "kind": "name",
+                            "span": [
+                              516,
+                              521
+                            ],
+                            "text": "other"
+                          },
+                          "domain": {
+                            "kind": "name",
+                            "span": [
+                              525,
+                              529
+                            ],
+                            "text": "User"
+                          },
+                          "formula": {
+                            "kind": "predicate_call",
+                            "span": [
+                              531,
+                              543
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                531,
+                                536
+                              ],
+                              "text": "ready"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  537,
+                                  542
+                                ],
+                                "text": "other"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          550,
+                          591
+                        ],
+                        "formula": {
+                          "kind": "quantifier",
+                          "span": [
+                            555,
+                            591
+                          ],
+                          "quantifier": "FOR ALL",
+                          "binder": {
+                            "kind": "name",
+                            "span": [
+                              563,
+                              568
+                            ],
+                            "text": "other"
+                          },
+                          "domain": {
+                            "kind": "name",
+                            "span": [
+                              572,
+                              576
+                            ],
+                            "text": "User"
+                          },
+                          "formula": {
+                            "kind": "predicate_call",
+                            "span": [
+                              578,
+                              590
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                578,
+                                583
+                              ],
+                              "text": "ready"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  584,
+                                  589
+                                ],
+                                "text": "other"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          597,
+                          651
+                        ],
+                        "formula": {
+                          "kind": "or",
+                          "span": [
+                            602,
+                            651
+                          ],
+                          "formulas": [
+                            {
+                              "kind": "group",
+                              "span": [
+                                603,
+                                613
+                              ],
+                              "formula": {
+                                "kind": "predicate_call",
+                                "span": [
+                                  604,
+                                  612
+                                ],
+                                "callee": {
+                                  "kind": "name",
+                                  "span": [
+                                    604,
+                                    609
+                                  ],
+                                  "text": "ready"
+                                },
+                                "args": [
+                                  {
+                                    "kind": "name",
+                                    "span": [
+                                      610,
+                                      611
+                                    ],
+                                    "text": "u"
+                                  }
+                                ]
+                              }
+                            },
+                            {
+                              "kind": "comparison",
+                              "span": [
+                                617,
+                                650
+                              ],
+                              "left": {
+                                "kind": "value_call",
+                                "span": [
+                                  617,
+                                  624
+                                ],
+                                "callee": {
+                                  "kind": "name",
+                                  "span": [
+                                    617,
+                                    621
+                                  ],
+                                  "text": "size"
+                                },
+                                "args": [
+                                  {
+                                    "kind": "name",
+                                    "span": [
+                                      622,
+                                      623
+                                    ],
+                                    "text": "u"
+                                  }
+                                ]
+                              },
+                              "operator": ">=",
+                              "right": {
+                                "kind": "quantity",
+                                "span": [
+                                  628,
+                                  650
+                                ],
+                                "value": "9007199254740993",
+                                "unit": "bytes"
+                              }
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          657,
+                          683
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            662,
+                            683
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              662,
+                              679
+                            ],
+                            "value": "-9007199254740993"
+                          },
+                          "operator": "<",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              682,
+                              683
+                            ],
+                            "value": "0"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          689,
+                          700
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            694,
+                            700
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              694,
+                              695
+                            ],
+                            "value": "1"
+                          },
+                          "operator": "!=",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              699,
+                              700
+                            ],
+                            "value": "2"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          706,
+                          717
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            711,
+                            717
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              711,
+                              712
+                            ],
+                            "value": "1"
+                          },
+                          "operator": "<=",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              716,
+                              717
+                            ],
+                            "value": "2"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          723,
+                          733
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            728,
+                            733
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              728,
+                              729
+                            ],
+                            "value": "2"
+                          },
+                          "operator": ">",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              732,
+                              733
+                            ],
+                            "value": "1"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "kind": "rule",
+                "span": [
+                  735,
+                  906
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    740,
+                    745
+                  ],
+                  "text": "Clock"
+                },
+                "body": [
+                  {
+                    "kind": "for_all_clause",
+                    "span": [
+                      750,
+                      906
+                    ],
+                    "binder": {
+                      "kind": "name",
+                      "span": [
+                        758,
+                        759
+                      ],
+                      "text": "e"
+                    },
+                    "domain": {
+                      "kind": "name",
+                      "span": [
+                        763,
+                        768
+                      ],
+                      "text": "Event"
+                    },
+                    "body": [
+                      {
+                        "kind": "must",
+                        "span": [
+                          775,
+                          825
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            780,
+                            825
+                          ],
+                          "left": {
+                            "kind": "value_call",
+                            "span": [
+                              780,
+                              811
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                780,
+                                787
+                              ],
+                              "text": "advance"
+                            },
+                            "args": [
+                              {
+                                "kind": "value_call",
+                                "span": [
+                                  788,
+                                  798
+                                ],
+                                "callee": {
+                                  "kind": "name",
+                                  "span": [
+                                    788,
+                                    795
+                                  ],
+                                  "text": "time_of"
+                                },
+                                "args": [
+                                  {
+                                    "kind": "name",
+                                    "span": [
+                                      796,
+                                      797
+                                    ],
+                                    "text": "e"
+                                  }
+                                ]
+                              },
+                              {
+                                "kind": "quantity",
+                                "span": [
+                                  800,
+                                  810
+                                ],
+                                "value": "30",
+                                "unit": "seconds"
+                              }
+                            ]
+                          },
+                          "operator": ">=",
+                          "right": {
+                            "kind": "value_call",
+                            "span": [
+                              815,
+                              825
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                815,
+                                822
+                              ],
+                              "text": "time_of"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  823,
+                                  824
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          831,
+                          853
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            836,
+                            853
+                          ],
+                          "left": {
+                            "kind": "value_call",
+                            "span": [
+                              836,
+                              842
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                836,
+                                839
+                              ],
+                              "text": "pre"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  840,
+                                  841
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          },
+                          "operator": "!=",
+                          "right": {
+                            "kind": "value_call",
+                            "span": [
+                              846,
+                              853
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                846,
+                                850
+                              ],
+                              "text": "post"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  851,
+                                  852
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          859,
+                          879
+                        ],
+                        "formula": {
+                          "kind": "comparison",
+                          "span": [
+                            864,
+                            879
+                          ],
+                          "left": {
+                            "kind": "name",
+                            "span": [
+                              864,
+                              871
+                            ],
+                            "text": "INITIAL"
+                          },
+                          "operator": "=",
+                          "right": {
+                            "kind": "name",
+                            "span": [
+                              874,
+                              879
+                            ],
+                            "text": "FINAL"
+                          }
+                        }
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          885,
+                          906
+                        ],
+                        "formula": {
+                          "kind": "not",
+                          "span": [
+                            890,
+                            906
+                          ],
+                          "formula": {
+                            "kind": "predicate_call",
+                            "span": [
+                              894,
+                              906
+                            ],
+                            "callee": {
+                              "kind": "name",
+                              "span": [
+                                894,
+                                900
+                              ],
+                              "text": "before"
+                            },
+                            "args": [
+                              {
+                                "kind": "name",
+                                "span": [
+                                  901,
+                                  902
+                                ],
+                                "text": "e"
+                              },
+                              {
+                                "kind": "name",
+                                "span": [
+                                  904,
+                                  905
+                                ],
+                                "text": "e"
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "references": {
+            "/declarations/2/fields/0/type": {
+              "builtin": "Text"
+            },
+            "/declarations/2/fields/1/type": {
+              "decl": "/declarations/1/name"
+            },
+            "/declarations/3/element_type": {
+              "decl": "/declarations/2/name"
+            },
+            "/declarations/4/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/5/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/5/return_type": {
+              "decl": "/declarations/1/name"
+            },
+            "/declarations/6/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/7/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/7/parameters/1": {
+              "decl": "/declarations/1/name"
+            },
+            "/declarations/8/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/8/return_type": {
+              "builtin": "Bytes"
+            },
+            "/declarations/9/parameters/0": {
+              "builtin": "Event"
+            },
+            "/declarations/9/return_type": {
+              "builtin": "Time"
+            },
+            "/rules/0/body/0/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/0/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/0/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left/callee": {
+              "decl": "/declarations/5/name"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/right": {
+              "decl": "/declarations/1/members/1"
+            },
+            "/rules/0/body/0/body/0/then_body/0/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/then_body/0/action": {
+              "decl": "/declarations/6/name"
+            },
+            "/rules/0/body/0/body/0/then_body/1/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/then_body/1/action": {
+              "decl": "/declarations/7/name"
+            },
+            "/rules/0/body/0/body/0/then_body/1/args/0": {
+              "decl": "/declarations/1/members/0"
+            },
+            "/rules/0/body/0/body/0/else_body/0/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/else_body/0/action": {
+              "decl": "/declarations/7/name"
+            },
+            "/rules/0/body/0/body/0/else_body/0/args/0": {
+              "decl": "/declarations/1/members/1"
+            },
+            "/rules/0/body/0/body/1/formula/formula/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/1/formula/formula/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/1/formula/formula/formula/args/0": {
+              "decl": "/rules/0/body/0/body/1/formula/formula/binder"
+            },
+            "/rules/0/body/0/body/2/formula/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/2/formula/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/2/formula/formula/args/0": {
+              "decl": "/rules/0/body/0/body/2/formula/binder"
+            },
+            "/rules/0/body/0/body/3/formula/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/3/formula/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/3/formula/formula/args/0": {
+              "decl": "/rules/0/body/0/body/3/formula/binder"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/0/formula/callee": {
+              "decl": "/declarations/4/name"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/0/formula/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/1/left/callee": {
+              "decl": "/declarations/8/name"
+            },
+            "/rules/0/body/0/body/4/formula/formulas/1/left/args/0": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/1/body/0/domain": {
+              "builtin": "Event"
+            },
+            "/rules/1/body/0/body/0/formula/left/callee": {
+              "builtin": "advance"
+            },
+            "/rules/1/body/0/body/0/formula/left/args/0/callee": {
+              "decl": "/declarations/9/name"
+            },
+            "/rules/1/body/0/body/0/formula/left/args/0/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/0/formula/right/callee": {
+              "decl": "/declarations/9/name"
+            },
+            "/rules/1/body/0/body/0/formula/right/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/1/formula/left/callee": {
+              "builtin": "pre"
+            },
+            "/rules/1/body/0/body/1/formula/left/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/1/formula/right/callee": {
+              "builtin": "post"
+            },
+            "/rules/1/body/0/body/1/formula/right/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/2/formula/left": {
+              "builtin": "INITIAL"
+            },
+            "/rules/1/body/0/body/2/formula/right": {
+              "builtin": "FINAL"
+            },
+            "/rules/1/body/0/body/3/formula/formula/callee": {
+              "builtin": "before"
+            },
+            "/rules/1/body/0/body/3/formula/formula/args/0": {
+              "decl": "/rules/1/body/0/binder"
+            },
+            "/rules/1/body/0/body/3/formula/formula/args/1": {
+              "decl": "/rules/1/body/0/binder"
+            }
+          },
+          "term_types": {
+            "/rules/0/body/0/body/0/condition/formulas/0/args/0": "User",
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left": "State",
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/left/args/0": "User",
+            "/rules/0/body/0/body/0/condition/formulas/1/formula/right": "State",
+            "/rules/0/body/0/body/0/then_body/0/actor": "User",
+            "/rules/0/body/0/body/0/then_body/1/actor": "User",
+            "/rules/0/body/0/body/0/then_body/1/args/0": "State",
+            "/rules/0/body/0/body/0/else_body/0/actor": "User",
+            "/rules/0/body/0/body/0/else_body/0/args/0": "State",
+            "/rules/0/body/0/body/1/formula/formula/formula/args/0": "User",
+            "/rules/0/body/0/body/2/formula/formula/args/0": "User",
+            "/rules/0/body/0/body/3/formula/formula/args/0": "User",
+            "/rules/0/body/0/body/4/formula/formulas/0/formula/args/0": "User",
+            "/rules/0/body/0/body/4/formula/formulas/1/left": "Bytes",
+            "/rules/0/body/0/body/4/formula/formulas/1/left/args/0": "User",
+            "/rules/0/body/0/body/4/formula/formulas/1/right": "Bytes",
+            "/rules/0/body/0/body/5/formula/left": "Integer",
+            "/rules/0/body/0/body/5/formula/right": "Integer",
+            "/rules/0/body/0/body/6/formula/left": "Integer",
+            "/rules/0/body/0/body/6/formula/right": "Integer",
+            "/rules/0/body/0/body/7/formula/left": "Integer",
+            "/rules/0/body/0/body/7/formula/right": "Integer",
+            "/rules/0/body/0/body/8/formula/left": "Integer",
+            "/rules/0/body/0/body/8/formula/right": "Integer",
+            "/rules/1/body/0/body/0/formula/left": "Time",
+            "/rules/1/body/0/body/0/formula/left/args/0": "Time",
+            "/rules/1/body/0/body/0/formula/left/args/0/args/0": "Event",
+            "/rules/1/body/0/body/0/formula/left/args/1": "Seconds",
+            "/rules/1/body/0/body/0/formula/right": "Time",
+            "/rules/1/body/0/body/0/formula/right/args/0": "Event",
+            "/rules/1/body/0/body/1/formula/left": "Snapshot",
+            "/rules/1/body/0/body/1/formula/left/args/0": "Event",
+            "/rules/1/body/0/body/1/formula/right": "Snapshot",
+            "/rules/1/body/0/body/1/formula/right/args/0": "Event",
+            "/rules/1/body/0/body/2/formula/left": "Snapshot",
+            "/rules/1/body/0/body/2/formula/right": "Snapshot",
+            "/rules/1/body/0/body/3/formula/formula/args/0": "Event",
+            "/rules/1/body/0/body/3/formula/formula/args/1": "Event"
+          }
+        }
+      }
+    },
+    {
+      "id": "wrapped-action-quantity-conflict",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nACTION send(User, Bytes)\nRULE Limits:\n  FOR ALL u IN User:\n    IF 1 = 1:\n      u MUST send(\n        1 bytes)\n      u MUST NOT send(1 bytes)\n    MUST (1 bytes <= 1\n      bytes)\n",
+      "expected": {
+        "status": "valid",
+        "exit_code": 0,
+        "ast": {
+          "tree": {
+            "kind": "fragment",
+            "span": [
+              0,
+              193
+            ],
+            "declarations": [
+              {
+                "kind": "entity",
+                "span": [
+                  0,
+                  16
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    5,
+                    9
+                  ],
+                  "text": "User"
+                }
+              },
+              {
+                "kind": "action",
+                "span": [
+                  17,
+                  41
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    24,
+                    28
+                  ],
+                  "text": "send"
+                },
+                "parameters": [
+                  {
+                    "kind": "name",
+                    "span": [
+                      29,
+                      33
+                    ],
+                    "text": "User"
+                  },
+                  {
+                    "kind": "name",
+                    "span": [
+                      35,
+                      40
+                    ],
+                    "text": "Bytes"
+                  }
+                ]
+              }
+            ],
+            "rules": [
+              {
+                "kind": "rule",
+                "span": [
+                  42,
+                  192
+                ],
+                "name": {
+                  "kind": "name",
+                  "span": [
+                    47,
+                    53
+                  ],
+                  "text": "Limits"
+                },
+                "body": [
+                  {
+                    "kind": "for_all_clause",
+                    "span": [
+                      57,
+                      192
+                    ],
+                    "binder": {
+                      "kind": "name",
+                      "span": [
+                        65,
+                        66
+                      ],
+                      "text": "u"
+                    },
+                    "domain": {
+                      "kind": "name",
+                      "span": [
+                        70,
+                        74
+                      ],
+                      "text": "User"
+                    },
+                    "body": [
+                      {
+                        "kind": "if",
+                        "span": [
+                          80,
+                          156
+                        ],
+                        "condition": {
+                          "kind": "comparison",
+                          "span": [
+                            83,
+                            88
+                          ],
+                          "left": {
+                            "kind": "integer",
+                            "span": [
+                              83,
+                              84
+                            ],
+                            "value": "1"
+                          },
+                          "operator": "=",
+                          "right": {
+                            "kind": "integer",
+                            "span": [
+                              87,
+                              88
+                            ],
+                            "value": "1"
+                          }
+                        },
+                        "then_body": [
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              96,
+                              125
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                96,
+                                97
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MUST",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                103,
+                                107
+                              ],
+                              "text": "send"
+                            },
+                            "args": [
+                              {
+                                "kind": "quantity",
+                                "span": [
+                                  117,
+                                  124
+                                ],
+                                "value": "1",
+                                "unit": "bytes"
+                              }
+                            ]
+                          },
+                          {
+                            "kind": "action_clause",
+                            "span": [
+                              132,
+                              156
+                            ],
+                            "actor": {
+                              "kind": "name",
+                              "span": [
+                                132,
+                                133
+                              ],
+                              "text": "u"
+                            },
+                            "modality": "MUST NOT",
+                            "action": {
+                              "kind": "name",
+                              "span": [
+                                143,
+                                147
+                              ],
+                              "text": "send"
+                            },
+                            "args": [
+                              {
+                                "kind": "quantity",
+                                "span": [
+                                  148,
+                                  155
+                                ],
+                                "value": "1",
+                                "unit": "bytes"
+                              }
+                            ]
+                          }
+                        ],
+                        "else_body": null
+                      },
+                      {
+                        "kind": "must",
+                        "span": [
+                          161,
+                          192
+                        ],
+                        "formula": {
+                          "kind": "group",
+                          "span": [
+                            166,
+                            192
+                          ],
+                          "formula": {
+                            "kind": "comparison",
+                            "span": [
+                              167,
+                              191
+                            ],
+                            "left": {
+                              "kind": "quantity",
+                              "span": [
+                                167,
+                                174
+                              ],
+                              "value": "1",
+                              "unit": "bytes"
+                            },
+                            "operator": "<=",
+                            "right": {
+                              "kind": "quantity",
+                              "span": [
+                                178,
+                                191
+                              ],
+                              "value": "1",
+                              "unit": "bytes"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "references": {
+            "/declarations/1/parameters/0": {
+              "decl": "/declarations/0/name"
+            },
+            "/declarations/1/parameters/1": {
+              "builtin": "Bytes"
+            },
+            "/rules/0/body/0/domain": {
+              "decl": "/declarations/0/name"
+            },
+            "/rules/0/body/0/body/0/then_body/0/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/then_body/0/action": {
+              "decl": "/declarations/1/name"
+            },
+            "/rules/0/body/0/body/0/then_body/1/actor": {
+              "decl": "/rules/0/body/0/binder"
+            },
+            "/rules/0/body/0/body/0/then_body/1/action": {
+              "decl": "/declarations/1/name"
+            }
+          },
+          "term_types": {
+            "/rules/0/body/0/body/0/condition/left": "Integer",
+            "/rules/0/body/0/body/0/condition/right": "Integer",
+            "/rules/0/body/0/body/0/then_body/0/actor": "User",
+            "/rules/0/body/0/body/0/then_body/0/args/0": "Bytes",
+            "/rules/0/body/0/body/0/then_body/1/actor": "User",
+            "/rules/0/body/0/body/0/then_body/1/args/0": "Bytes",
+            "/rules/0/body/0/body/1/formula/formula/left": "Bytes",
+            "/rules/0/body/0/body/1/formula/formula/right": "Bytes"
+          }
+        }
+      }
+    },
+    {
+      "id": "unsupported-legacy",
+      "candidate_id": "K1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNSUPPORTED_CANDIDATE",
+          "phase": "VERSION"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "unsupported-revision",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "0000000000000000000000000000000000000000",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNSUPPORTED_CANDIDATE",
+          "phase": "VERSION"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "tab-indent",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n\tMUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_CHARACTER",
+          "phase": "LEX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "bad-quantity",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST 01 bytes = 1 bytes\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_LITERAL",
+          "phase": "LEX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "action-gap",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    u MUST  NOT start()\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_TOKEN_GAP",
+          "phase": "LEX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "indent-step",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n     MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_INDENT",
+          "phase": "LAYOUT"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "continuation-indent",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST (ready(u)\n        AND ready(u))\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_CONTINUATION",
+          "phase": "LAYOUT"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "blank-continuation",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST (ready(u)\n\n      AND ready(u))\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_CONTINUATION",
+          "phase": "LAYOUT"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "wrap-declaration",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(\n  User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_CONTINUATION",
+          "phase": "LAYOUT"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "open-paren",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST (ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNBALANCED_PARENTHESES",
+          "phase": "LAYOUT"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "mixed-connectors",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST (ready(u) AND ready(u) OR ready(u))\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNEXPECTED_TOKEN",
+          "phase": "SYNTAX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "comparison-chain",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST 1 < 2 < 3\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNEXPECTED_TOKEN",
+          "phase": "SYNTAX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "empty-predicate-args",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready()\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNEXPECTED_TOKEN",
+          "phase": "SYNTAX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "unsupported-should",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    u SHOULD start()\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNEXPECTED_TOKEN",
+          "phase": "SYNTAX"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "unknown-binding",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(v)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "UNKNOWN_NAME",
+          "phase": "NAME"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "shadow",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST EXISTS u IN User (ready(u))\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "SHADOWED_NAME",
+          "phase": "NAME"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "duplicate",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION ready(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "DUPLICATE_NAME",
+          "phase": "NAME"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "forward-type",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "PREDICATE ready(User)\nTYPE User ENTITY\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "TYPE_BEFORE_USE",
+          "phase": "NAME"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "wrong-role",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST start(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "WRONG_ROLE",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "wrong-arity",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u, u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "WRONG_ARITY",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "nonentity-binder",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN Integer:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "NONENTITY_BINDER",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "nonentity-actor",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(Integer)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST ready(u)\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "NONENTITY_ACTOR",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "cross-type",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST 1 = 1 bytes\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "WRONG_TYPE",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "entity-order",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST u < u\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "INVALID_ORDER",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    },
+    {
+      "id": "wrong-builtin-arg",
+      "candidate_id": "D2-C1",
+      "candidate_blob": "6fd493f2f7e53cfaee747dc0f51265ba64075e53",
+      "source": "TYPE User ENTITY\nPREDICATE ready(User)\nACTION start(User)\nRULE Gate:\n  FOR ALL u IN User:\n    MUST pre(INITIAL) = FINAL\n",
+      "expected": {
+        "status": "invalid",
+        "exit_code": 1,
+        "diagnostic": {
+          "code": "WRONG_TYPE",
+          "phase": "TYPE"
+        },
+        "ast": null
+      }
+    }
+  ]
+}
