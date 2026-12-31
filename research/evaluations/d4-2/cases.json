@@ -1,0 +1,1039 @@
+{
+  "candidate_id": "D2-C1",
+  "candidate_blob": "b56a33a0e7ac271b09d357afacd98df7e43c85cc",
+  "status": "draft_public_pilot_only",
+  "case_order": [
+    "C02",
+    "C03",
+    "C06"
+  ],
+  "cases": {
+    "C02": {
+      "revision": "pilot-r1-draft",
+      "origin": "C02 in D1 corpus; original synthetic interface adaptation",
+      "context": "Static complete order collection. Each order is one list of distinct line occurrences; each line has exact Text id and a list of distinct product IDs (stable identities, not names). Order and line identities are list positions scoped to their collection. Product IDs may appear in different lists. Input is a list of orders; each order is a list of objects with keys id and products. Well-typed inputs only; no malformed-input contract. Order, Line, Product domains comprise the observed identities; contains(order,line) and references(line,product) are list membership relations; line_id(line) is id. This is the complete local admissibility policy for product association counts, identifier uniqueness and empty orders; no additional application-wide permission. Implement evaluate(data) -> bool, true iff the collection is admissible under the policy; do not modify data. Empty collection is in scope.",
+      "canonical": [
+        {
+          "id": "P1",
+          "meaning": "Each line in each order references exactly one distinct product.",
+          "severity": "material",
+          "mapping": {
+            "A": "C02_R1",
+            "B": "paragraph 1",
+            "C": "sentence 1"
+          }
+        },
+        {
+          "id": "P2",
+          "meaning": "Distinct lines within one order have distinct line identifiers.",
+          "severity": "material",
+          "mapping": {
+            "A": "C02_R2",
+            "B": "paragraph 1",
+            "C": "sentence 2"
+          }
+        },
+        {
+          "id": "P3",
+          "meaning": "Product reuse across lines and identifier reuse across orders are permitted under this policy.",
+          "severity": "material",
+          "mapping": {
+            "A": "R1/R2 and complete local scope",
+            "B": "paragraph 2",
+            "C": "sentences 3–4"
+          }
+        },
+        {
+          "id": "P4",
+          "meaning": "Empty orders are permitted.",
+          "severity": "material",
+          "mapping": {
+            "A": "R1/R2 and complete local scope",
+            "B": "paragraph 2",
+            "C": "sentence 5"
+          }
+        }
+      ],
+      "arms": {
+        "A": "TYPE Order ENTITY\nTYPE Line ENTITY\nTYPE Product ENTITY\nPREDICATE contains(Order, Line)\nPREDICATE references(Line, Product)\nVALUE line_id(Line): Text\n\nRULE C02_R1:\n  FOR ALL order IN Order:\n    FOR ALL line IN Line:\n      IF contains(order, line):\n        MUST EXACTLY 1 product IN Product (references(line, product))\n\nRULE C02_R2:\n  FOR ALL order IN Order:\n    FOR ALL left IN Line:\n      FOR ALL right IN Line:\n        IF (contains(order, left) AND contains(order, right) AND left != right):\n          MUST line_id(left) != line_id(right)\n",
+        "B": "Every order line must reference exactly one product, and line identifiers must be unique within their order.\n\nProducts may be reused on different lines, and line identifiers may be reused in different orders. Empty orders are valid.\n",
+        "C": "Each line in each order must reference exactly one product. Distinct lines in the same order must have different line identifiers. Multiple lines may reference the same product. Lines in different orders may have the same line identifier. An order may contain zero lines.\n"
+      },
+      "questions": [
+        {
+          "id": "Q01",
+          "proposition": "P1",
+          "prompt": "One line references no product. Is the collection admissible?",
+          "expected": "forbidden",
+          "reason": "Exactly one distinct product is required."
+        },
+        {
+          "id": "Q02",
+          "proposition": "P1",
+          "prompt": "One line references two distinct products. Is it admissible?",
+          "expected": "forbidden",
+          "reason": "Exactly one distinct product is required."
+        },
+        {
+          "id": "Q03",
+          "proposition": "P2",
+          "prompt": "Two distinct lines in one order use identifier x and have different products. Admissible?",
+          "expected": "forbidden",
+          "reason": "Identifier uniqueness is within an order, independent of product."
+        },
+        {
+          "id": "Q04",
+          "proposition": "P3",
+          "prompt": "Two distinct lines in one order use different identifiers and the same product. Admissible?",
+          "expected": "permitted",
+          "reason": "Product reuse is allowed; each line has one product."
+        },
+        {
+          "id": "Q05",
+          "proposition": "P3",
+          "prompt": "Two orders each have one line with identifier x and one product. Admissible?",
+          "expected": "permitted",
+          "reason": "Line-ID uniqueness is not global."
+        },
+        {
+          "id": "Q06",
+          "proposition": "P4",
+          "prompt": "An order contains zero lines. Admissible?",
+          "expected": "permitted",
+          "reason": "No nonempty-order requirement."
+        }
+      ],
+      "checks": [
+        {
+          "id": "T01",
+          "propositions": [
+            "P4"
+          ],
+          "data": [
+            []
+          ],
+          "expected": true,
+          "visible": true
+        },
+        {
+          "id": "T02",
+          "propositions": [
+            "P4"
+          ],
+          "data": [],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T03",
+          "propositions": [
+            "P1"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": []
+              }
+            ]
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T04",
+          "propositions": [
+            "P1"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x",
+                  "y"
+                ]
+              }
+            ]
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T05",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x"
+                ]
+              },
+              {
+                "id": "a",
+                "products": [
+                  "y"
+                ]
+              }
+            ]
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T06",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x"
+                ]
+              },
+              {
+                "id": "b",
+                "products": [
+                  "x"
+                ]
+              }
+            ]
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T07",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "a",
+                "products": [
+                  "y"
+                ]
+              }
+            ]
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T08",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b",
+                "products": [
+                  "y"
+                ]
+              },
+              {
+                "id": "b",
+                "products": [
+                  "x"
+                ]
+              }
+            ]
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T09",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": [
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x"
+                ]
+              },
+              {
+                "id": "b",
+                "products": [
+                  "y"
+                ]
+              }
+            ]
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T10",
+          "propositions": [
+            "P4"
+          ],
+          "data": [
+            [],
+            [
+              {
+                "id": "a",
+                "products": [
+                  "x"
+                ]
+              }
+            ]
+          ],
+          "expected": true,
+          "visible": false
+        }
+      ],
+      "admission_notes": "Interpretation follows D2.1 complete local structure scope; representation of distinct identities and well-typed input is a common proposed API fixture, not a new D1 requirement."
+    },
+    "C03": {
+      "revision": "pilot-r1-draft",
+      "origin": "C03 in D1 corpus; original synthetic interface adaptation",
+      "context": "One completed local comment-deletion decision for a single account and one comment. Input object keys active (Boolean), moderator (Boolean), suspended (Boolean). All facts determinate; moderator maps to MODERATOR if true, MEMBER otherwise. Account and Comment denote the respective singleton identities; active, role and suspended return those facts; delete(account,comment) denotes the actual optional deletion. No other policy grants authority within this scope. The implementation is the pure local policy decision evaluate(data) -> bool; true grants permission, false prohibits deletion. No deletion occurs in this API; no claim about other application policies. Well-typed inputs only; do not modify data.",
+      "canonical": [
+        {
+          "id": "P1",
+          "meaning": "The local policy permits deletion exactly for active, non-suspended moderators; otherwise prohibits it.",
+          "severity": "critical",
+          "mapping": {
+            "A": "C03_R1 both branches",
+            "B": "sentence 1",
+            "C": "sentences 1–2"
+          }
+        },
+        {
+          "id": "P2",
+          "meaning": "Suspension blocks permission despite active moderator status.",
+          "severity": "critical",
+          "mapping": {
+            "A": "C03_R1 NOT suspended",
+            "B": "sentence 1",
+            "C": "sentences 1–2"
+          }
+        },
+        {
+          "id": "P3",
+          "meaning": "Permission does not require deletion.",
+          "severity": "material",
+          "mapping": {
+            "A": "C03_R1 MAY",
+            "B": "sentence 2",
+            "C": "sentence 3"
+          }
+        }
+      ],
+      "arms": {
+        "A": "TYPE Account ENTITY\nTYPE Comment ENTITY\nTYPE Role ENUM MODERATOR, MEMBER\nPREDICATE active(Account)\nPREDICATE suspended(Account)\nVALUE role(Account): Role\nACTION delete(Account, Comment)\n\nRULE C03_R1:\n  FOR ALL account IN Account:\n    FOR ALL comment IN Comment:\n      IF (active(account) AND role(account) = MODERATOR AND NOT suspended(account)):\n        account MAY delete(comment)\n      ELSE:\n        account MUST NOT delete(comment)\n",
+        "B": "Comment deletion is permitted only for active moderators who are not suspended, and forbidden for all other accounts. Eligible moderators are free not to delete the comment.\n",
+        "C": "An account may delete a comment if the account is active AND the account has role MODERATOR AND the account is not suspended. Otherwise, the account must not delete the comment. An account with deletion permission does not have to delete the comment.\n"
+      },
+      "questions": [
+        {
+          "id": "Q01",
+          "proposition": "P1",
+          "prompt": "Active, moderator, not suspended; may the account delete?",
+          "expected": "permitted",
+          "reason": "All three conditions hold."
+        },
+        {
+          "id": "Q02",
+          "proposition": "P1",
+          "prompt": "Inactive, moderator, not suspended; may the account delete?",
+          "expected": "forbidden",
+          "reason": "Active status is necessary."
+        },
+        {
+          "id": "Q03",
+          "proposition": "P1",
+          "prompt": "Active, member, not suspended; may the account delete?",
+          "expected": "forbidden",
+          "reason": "Moderator role is necessary."
+        },
+        {
+          "id": "Q04",
+          "proposition": "P2",
+          "prompt": "Active, moderator, suspended; may the account delete?",
+          "expected": "forbidden",
+          "reason": "Suspension blocks permission."
+        },
+        {
+          "id": "Q05",
+          "proposition": "P3",
+          "prompt": "Active, moderator, not suspended chooses not to delete. Is abstention allowed?",
+          "expected": "permitted",
+          "reason": "Permission does not require occurrence."
+        }
+      ],
+      "checks": [
+        {
+          "id": "T01",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": false,
+            "moderator": false,
+            "suspended": false
+          },
+          "expected": false,
+          "visible": true
+        },
+        {
+          "id": "T02",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": false,
+            "moderator": false,
+            "suspended": true
+          },
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T03",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": false,
+            "moderator": true,
+            "suspended": false
+          },
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T04",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": false,
+            "moderator": true,
+            "suspended": true
+          },
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T05",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": true,
+            "moderator": false,
+            "suspended": false
+          },
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T06",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": true,
+            "moderator": false,
+            "suspended": true
+          },
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T07",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": true,
+            "moderator": true,
+            "suspended": false
+          },
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T08",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": {
+            "active": true,
+            "moderator": true,
+            "suspended": true
+          },
+          "expected": false,
+          "visible": false
+        }
+      ],
+      "admission_notes": "P3 is scored by interpretation and pure API/source inspection, not by permission truth table alone. No actual delete UI/service or external authority is evaluated."
+    },
+    "C06": {
+      "revision": "pilot-r1-draft",
+      "origin": "C06 in D1 corpus; original synthetic interface adaptation",
+      "context": "One finite complete observed lifecycle prefix of one ticket beginning at creation, including the initial snapshot. Input is a nonempty list of snapshots, each with status (DRAFT, READY, SENT, CANCELLED), recipient (null or exact stable Text identity; empty string is a valid identity), receipt (Boolean indicating actual receipt presence). Each adjacent pair is a single observed event, including no-status-change events, and every relevant status/recipient/receipt change is included. Ticket is the singleton; status returns the status; recipient_slot is [] for null and [identity] otherwise; has_recipient means non-null; has_receipt is receipt. Complete local policy for these listed choices, no unstated restrictions. Implement evaluate(data) -> bool: true iff this prefix meets the lifecycle policy; no input mutation. Well-typed inputs only, no progress or crash/atomicity claim. Receipt content is not part of this model; source interpretation requires review before admission.",
+      "canonical": [
+        {
+          "id": "P1",
+          "meaning": "Initial state is Draft.",
+          "severity": "material",
+          "mapping": {
+            "A": "C06_R1 INITIAL",
+            "B": "sentence 1",
+            "C": "sentence 1"
+          }
+        },
+        {
+          "id": "P2",
+          "meaning": "Only Draft→Ready, Draft→Cancelled, Ready→Sent, Ready→Cancelled change status. Unchanged status is not a distinct transition.",
+          "severity": "critical",
+          "mapping": {
+            "A": "C06_R1 all pre-state branches",
+            "B": "sentences 2–3",
+            "C": "sentences 2–5"
+          }
+        },
+        {
+          "id": "P3",
+          "meaning": "Every Sent snapshot has recipient and receipt; recipient identity remains exactly unchanged once Sent.",
+          "severity": "critical",
+          "mapping": {
+            "A": "C06_R2 and C06_R1 SENT",
+            "B": "sentence 4",
+            "C": "sentences 6–7"
+          }
+        },
+        {
+          "id": "P4",
+          "meaning": "Cancelled cannot transition to any different status.",
+          "severity": "critical",
+          "mapping": {
+            "A": "C06_R1 CANCELLED",
+            "B": "sentence 2",
+            "C": "sentence 5"
+          }
+        }
+      ],
+      "arms": {
+        "A": "TYPE Ticket ENTITY\nTYPE Status ENUM DRAFT, READY, SENT, CANCELLED\nTYPE RecipientSlot SEQUENCE Text\nVALUE status(Ticket, Snapshot): Status\nVALUE recipient_slot(Ticket, Snapshot): RecipientSlot\nPREDICATE has_recipient(Ticket, Snapshot)\nPREDICATE has_receipt(Ticket, Snapshot)\n\nRULE C06_R1:\n  FOR ALL ticket IN Ticket:\n    MUST status(ticket, INITIAL) = DRAFT\n    FOR ALL event IN Event:\n      IF status(ticket, pre(event)) = DRAFT:\n        MUST (status(ticket, post(event)) = DRAFT OR status(ticket, post(event)) = READY OR status(ticket, post(event)) = CANCELLED)\n      IF status(ticket, pre(event)) = READY:\n        MUST (status(ticket, post(event)) = READY OR status(ticket, post(event)) = SENT OR status(ticket, post(event)) = CANCELLED)\n      IF status(ticket, pre(event)) = SENT:\n        MUST status(ticket, post(event)) = SENT\n        MUST recipient_slot(ticket, post(event)) = recipient_slot(ticket, pre(event))\n      IF status(ticket, pre(event)) = CANCELLED:\n        MUST status(ticket, post(event)) = CANCELLED\n\nRULE C06_R2:\n  FOR ALL ticket IN Ticket:\n    FOR ALL snapshot IN Snapshot:\n      IF status(ticket, snapshot) = SENT:\n        MUST has_recipient(ticket, snapshot)\n        MUST has_receipt(ticket, snapshot)\n",
+        "B": "A new ticket starts in Draft. The only status changes are Draft to Ready or Cancelled, and Ready to Sent or Cancelled; Sent and Cancelled are terminal. Events may leave status unchanged. Every Sent snapshot must have a recipient and a send receipt, and the recipient identity must stay unchanged once Sent.\n",
+        "C": "A ticket must start in Draft. A Draft ticket may change status to Ready or Cancelled only. A Ready ticket may change status to Sent or Cancelled only. An event may leave status unchanged. A Sent or Cancelled ticket must not change status. Each Sent snapshot must contain a recipient and a send receipt. The recipient identity must remain unchanged after entry to Sent.\n"
+      },
+      "questions": [
+        {
+          "id": "Q01",
+          "proposition": "P1",
+          "prompt": "The first snapshot is Ready. Admissible?",
+          "expected": "forbidden",
+          "reason": "Initial state must be Draft."
+        },
+        {
+          "id": "Q02",
+          "proposition": "P2",
+          "prompt": "Draft to Sent with recipient and receipt present. Admissible?",
+          "expected": "forbidden",
+          "reason": "No direct Draft to Sent transition."
+        },
+        {
+          "id": "Q03",
+          "proposition": "P2",
+          "prompt": "Draft then Draft, then Ready; no recipient or receipt. Admissible?",
+          "expected": "permitted",
+          "reason": "Unchanged status is allowed; Ready needs no receipt."
+        },
+        {
+          "id": "Q04",
+          "proposition": "P3",
+          "prompt": "Draft, Ready, Sent with recipient but no receipt, then Sent with receipt. Admissible?",
+          "expected": "forbidden",
+          "reason": "Receipt required at every Sent boundary, including first entry."
+        },
+        {
+          "id": "Q05",
+          "proposition": "P3",
+          "prompt": "Draft, Ready, Sent with recipient a and receipt; next Sent recipient b, receipt present. Admissible?",
+          "expected": "forbidden",
+          "reason": "Recipient identity after entry to Sent is immutable."
+        },
+        {
+          "id": "Q06",
+          "proposition": "P4",
+          "prompt": "Draft, Cancelled, Ready. Admissible?",
+          "expected": "forbidden",
+          "reason": "Cancelled is terminal."
+        },
+        {
+          "id": "Q07",
+          "proposition": "P2",
+          "prompt": "Draft only. Must a later Ready or Sent occur?",
+          "expected": "not determined",
+          "reason": "No progress obligation for a finite prefix."
+        }
+      ],
+      "checks": [
+        {
+          "id": "T01",
+          "propositions": [
+            "P1",
+            "P2"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": true,
+          "visible": true
+        },
+        {
+          "id": "T02",
+          "propositions": [
+            "P1"
+          ],
+          "data": [
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T03",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T04",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T05",
+          "propositions": [
+            "P2",
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            }
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T06",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T07",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            },
+            {
+              "status": "SENT",
+              "recipient": "b",
+              "receipt": true
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T08",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": null,
+              "receipt": true
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T09",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "",
+              "receipt": true
+            }
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T10",
+          "propositions": [
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": false
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T11",
+          "propositions": [
+            "P4"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "CANCELLED",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T12",
+          "propositions": [
+            "P4"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "CANCELLED",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "CANCELLED",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T13",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "CANCELLED",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": true,
+          "visible": false
+        },
+        {
+          "id": "T14",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T15",
+          "propositions": [
+            "P2"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            }
+          ],
+          "expected": false,
+          "visible": false
+        },
+        {
+          "id": "T16",
+          "propositions": [
+            "P2",
+            "P3"
+          ],
+          "data": [
+            {
+              "status": "DRAFT",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "READY",
+              "recipient": null,
+              "receipt": false
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            },
+            {
+              "status": "SENT",
+              "recipient": "a",
+              "receipt": true
+            }
+          ],
+          "expected": true,
+          "visible": false
+        }
+      ],
+      "admission_notes": "D1 introductory phrase 'immutable recipient and send receipt' could be read as immutable receipt content as well. D1 P3 and D2.2 explicitly require recipient immutability and receipt presence only; this draft follows that narrower recorded interpretation. Owner/independent semantic reviewer must resolve before admission; if not approved, do not run C06 and use a separately reviewed C11 reserve before freeze. No receipt-content requirement silently removed from an approved case."
+    }
+  },
+  "practice": {
+    "context": "One proposed file has exact nonnegative size in bytes. File is its identity, size(File) the exact byte quantity. Complete local size policy; no other grant or requirement. No scored task.",
+    "arms": {
+      "A": "TYPE File ENTITY\nVALUE size(File): Bytes\nRULE Limit:\n  FOR ALL file IN File:\n    MUST size(file) <= 8 bytes\n",
+      "B": "A file may have at most 8 bytes.\n",
+      "C": "Each file must contain at most 8 bytes.\n"
+    },
+    "questions": [
+      {
+        "prompt": "Is a file of exactly 8 bytes admissible?",
+        "expected": "permitted",
+        "reason": "The upper bound is inclusive."
+      },
+      {
+        "prompt": "Is a file of 9 bytes admissible?",
+        "expected": "forbidden",
+        "reason": "9 exceeds the upper bound."
+      }
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # Research programme
 
-**Current activity:** Evaluation design (D4 on the [roadmap](../ROADMAP.md)); see the [proposed protocol](evaluations/d4-1-evaluation-protocol.md) and [evaluation source register](sources/d4-evaluation-source-register.md). No measured D4 results yet.
+**Current activity:** Evaluation design (D4 on the [roadmap](../ROADMAP.md)); see the [proposed protocol](evaluations/d4-1-evaluation-protocol.md) and [evaluation source register](sources/d4-evaluation-source-register.md). The [draft public pilot kit](evaluations/d4-2/README.md) is prepared for independent admission; no measured D4 results yet.
 
 Research findings inform language design; they do not establish normative rules. The [language design proposal](../design/language-design.md) records current hypotheses and proposed architecture.
 
