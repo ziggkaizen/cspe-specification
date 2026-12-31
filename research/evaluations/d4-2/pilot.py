@@ -23,7 +23,9 @@ PINS = {
     "tools/reference_parser/validator.py": "839ce2ccb4576cccf16faadfa47b4be53c95ac41",
     "tools/reference_parser/parser.py": "7726cf3867ab9c78a2daecd055a4ad0e549828ca",
 }
-BASE = "aa20eccf0a3d408d781771d5e71af241fed39e68"
+BASE = "b3b2ce3c52709cf2995427baad1b68344e7a603f"
+REVISION = "pilot-r2-draft"
+PROFILES = ("full", "agent-reduced")
 ROWS = (("1A", "2C", "3B"), ("2B", "3A", "1C"), ("3C", "1B", "2A"),
         ("3B", "2C", "1A"), ("1C", "3A", "2B"), ("2A", "1B", "3C"))
 FILES = ("cases.json", "orientation.json", "starter.py", "oracle.py", "pilot.py", "test_pilot.py", "README.md")
@@ -72,6 +74,11 @@ def load_cases():
             require(set(p["mapping"]) == set("ABC") and p["severity"] in {"critical", "material", "minor"}, "bad crosswalk")
         require({q["proposition"] for q in c["questions"]} == props, "uncovered question")
         require(len({q["id"] for q in c["questions"]}) == len(c["questions"]), "duplicate question")
+        require(c["revision"] == REVISION, "wrong case revision")
+        require({q["proposition"] for q in c["questions"] if q["kind"] == "free"} == props, "uncovered free explanation")
+        require(all(q["kind"] in {"scenario","free"} and
+                    (q["expected"] is None if q["kind"] == "free" else q["expected"] in {"required","permitted","forbidden","not determined"})
+                    for q in c["questions"]), "bad question kind/criterion")
         require(all(set(v["propositions"]) <= props and v["propositions"] for v in c["checks"]), "bad check links")
         require(len({v["id"] for v in c["checks"]}) == len(c["checks"]), "duplicate test")
         require(sum(v["visible"] for v in c["checks"]) == 1, "visible example count")
@@ -95,7 +102,8 @@ def manifest():
             "structural_validation": verdicts}
 
 
-def allocations(seed):
+def allocations(seed, profile="full"):
+    require(profile in PROFILES, "unknown allocation profile")
     rng = random.Random(seed)
     rng_ids = list(range(1, 7))
     rng.shuffle(rng_ids)
@@ -106,13 +114,20 @@ def allocations(seed):
         rid = sha(f"{seed}:{track}:{case}:{arm}:{subject}:{block}:{period}:{repeat}".encode())[:20]
         result.append(dict(run_id=rid, track=track, case_id=case, arm=arm, subject=subject,
                            block=block, period=period, repeat=repeat, status="not_started"))
-    for no, row in zip(rng_ids, ROWS):
-        for period, pair in enumerate(row, 1):
-            add("human", cases[int(pair[0])-1], pair[1], f"P{no:02}", f"H{no:02}", period, 1)
+    if profile == "full":
+        for no, row in zip(rng_ids, ROWS):
+            for period, pair in enumerate(row, 1):
+                add("human", cases[int(pair[0])-1], pair[1], f"P{no:02}", f"H{no:02}", period, 1)
     for track in ("interpretation", "implementation"):
-        blocks = [(c, repeat) for c in cases for repeat in (1, 2)]
+        blocks = [(c, repeat) for c in cases for repeat in ((1, 2) if profile == "full" else (1,))]
         rng.shuffle(blocks)
-        orders = list(permutations("ABC"))
+        if profile == "full":
+            orders = list(permutations("ABC"))
+        else:
+            # Randomized three-order cyclic Latin square: arm balanced per position.
+            order = list("ABC")
+            rng.shuffle(order)
+            orders = [tuple(order[i:] + order[:i]) for i in range(3)]
         rng.shuffle(orders)
         for (case, repeat), arms in zip(blocks, orders):
             for period, arm in enumerate(arms, 1):
@@ -129,11 +144,9 @@ def participant_bundle(target, run, case, practice, orientation):
                                          "practice": {"context": practice["context"],
                                                       "policy": practice["arms"][arm],
                                                       "questions": practice["questions"]}})
-    if arm == "A":
-        (target / "notation.md").write_bytes((ROOT / "design/d2-candidate-c1.md").read_bytes())
     if run["track"] in ("human", "interpretation"):
-        write(target / "questions.json", [{"id": q["id"], "prompt": q["prompt"]} for q in case["questions"]])
-        write(target / "answer-template.json", [{"id": q["id"], "class": None, "reason": None} for q in case["questions"]])
+        write(target / "questions.json", [{k:q[k] for k in ("id","prompt","kind")} for q in case["questions"]])
+        write(target / "answer-template.json", [dict(id=q["id"], reason=None, **({"class":None} if q["kind"]=="scenario" else {})) for q in case["questions"]])
     else:
         (target / "starter.py").write_bytes((HERE / "starter.py").read_bytes())
         visible = [v for v in case["checks"] if v["visible"]]
@@ -150,12 +163,12 @@ def participant_bundle(target, run, case, practice, orientation):
             "if __name__ == '__main__': unittest.main()\n", encoding="utf-8")
 
 
-def prepare(out, seed):
+def prepare(out, seed, profile="full"):
     # Refuse overwrite. Controller output and bundles are separate from repo.
     out = out.resolve()
     require(not out.exists(), "output already exists")
     require(ROOT not in out.parents and out != ROOT, "write outside public repo")
-    m, data, schedule = manifest(), load_cases(), allocations(seed)
+    m, data, schedule = manifest(), load_cases(), allocations(seed, profile)
     out.mkdir(parents=True)
     write(out / "manifest.json", m)
     write(out / "allocation-key.json", schedule)
@@ -185,16 +198,16 @@ def prepare(out, seed):
         else:
             neutral["questions"] = case["questions"]
         write(assessors / f"{run['run_id']}.json", neutral)
-    evidence = template(m, schedule, seed, data)
+    evidence = template(m, schedule, seed, data, profile)
     write(out / "evidence-draft.json", evidence)
     write(out / "bundle-hashes.json", {p.relative_to(out).as_posix(): sha(p.read_bytes())
                                        for p in sorted(out.rglob("*")) if p.is_file()})
     return out
 
 
-def template(m, schedule, seed, data):
+def template(m, schedule, seed, data, profile="full"):
     # Explicit unapproved draft; cannot authorize real execution.
-    return {"protocol": {"id": "D4.1", "revision": "pilot-r1-draft", "baseline": BASE,
+    return {"protocol": {"id": "D4.1", "revision": REVISION, "baseline": BASE, "profile": profile,
                          "candidate_blob": CANDIDATE_BLOB, "manifest_sha256": sha(json_bytes(m)),
                          "seed": seed, "freeze_utc": None, "budget": None, "approval": None,
                          "analysis_revision": "D4.1", "status": "synthetic_dry_run_only"},
@@ -242,7 +255,7 @@ def validate_evidence(e, m):
             "this tool cannot admit or authenticate an experiment")
     require(m == manifest() and p["manifest_sha256"] == sha(json_bytes(m)), "manifest mismatch")
     data = load_cases()
-    expected = template(m, allocations(p["seed"]), p["seed"], data)
+    expected = template(m, allocations(p["seed"],p["profile"]), p["seed"], data,p["profile"])
     require(p == expected["protocol"] and e["cases"] == expected["cases"] and e["configs"] == expected["configs"],
             "frozen draft protocol/case/config mismatch")
     runs = {a["run_id"]: a for a in e["allocations"]}
@@ -304,11 +317,15 @@ def validate_evidence(e, m):
         digest(s["artifact_sha256"]); submitted = utc(s["submitted_utc"])
         phase = "repair" if s["round"] else ("initial" if run["track"]=="implementation" else "interpretation")
         require(any(v["phase"] == phase and v["round"] == s["round"] and v["status"] == "completed" and v["output_sha256"] == s["artifact_sha256"] and utc(v["end"]) == submitted for v in order[s["run_id"]]), "unlinked submission")
+    for rid, ev in order.items():
+        for v in ev:
+            if v["phase"] in {"initial","interpretation","repair"} and v["status"] == "completed":
+                require((rid,v["round"]) in subkeys, "completed phase without submission")
     assessments = e["assessments"]
     ask = keyset(assessments, ("run_id","round","assessor_id"), "assessment")
     for a in assessments:
         require((a["run_id"],a["round"]) in subkeys and type(a["strict_pass"]) is bool and type(a["blinded"]) is bool, "unlinked assessment")
-        require(a["rubric"] == "pilot-r1-draft" and a["role"] in {"assessor","adjudication"}, "assessment role/rubric")
+        require(a["rubric"] == REVISION and a["role"] in {"assessor","adjudication"}, "assessment role/rubric")
         run = runs[a["run_id"]]; case = data["cases"][run["case_id"]]
         refs = {q["id"] for q in case["questions"]} if run["track"] != "implementation" else {p["id"] for p in case["canonical"]}
         require(set(a["judgments"]) == refs and all(type(v) is bool for v in a["judgments"].values()), "incomplete judgments")
@@ -354,7 +371,7 @@ def validate_evidence(e, m):
                     if round==0:
                         correct_first += final["strict_pass"]
                         if track != "implementation": judgment_numerator += sum(final["judgments"].values())
-                    if round==finals[-1]: correct_final += final["strict_pass"]
+                    if round==finals[-1] and run["status"]=="completed": correct_final += final["strict_pass"]
                 if run["status"] in {"task_failure","infrastructure_failure"}:
                     require(any(v["status"]==run["status"] for v in order[rid]), "failure without phase evidence")
                 if run["status"]=="completed":
@@ -384,12 +401,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command",required=True)
     sub.add_parser("check")
-    pack=sub.add_parser("prepare");pack.add_argument("out",type=Path);pack.add_argument("--seed",type=int,required=True)
+    pack=sub.add_parser("prepare");pack.add_argument("out",type=Path);pack.add_argument("--seed",type=int,required=True);pack.add_argument("--profile",choices=PROFILES,default="full")
     check=sub.add_parser("validate");check.add_argument("evidence",type=Path);check.add_argument("manifest",type=Path)
     args=parser.parse_args()
     try:
         if args.command=="check": print(json_bytes(manifest()).decode(),end="")
-        elif args.command=="prepare": print(prepare(args.out,args.seed))
+        elif args.command=="prepare": print(prepare(args.out,args.seed,args.profile))
         else: print(json_bytes(validate_evidence(read(args.evidence),read(args.manifest))).decode(),end="")
     except (ValueError,KeyError,TypeError,OSError) as exc:
         parser.exit(1,f"Pilot check failed: {exc}\n")

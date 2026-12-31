@@ -1,5 +1,6 @@
 """Assessor-only PUBLIC PILOT checks; not a prospective hidden oracle."""
 from copy import deepcopy
+import unicodedata
 
 
 def c02(data):
@@ -93,6 +94,10 @@ def no_id_uniqueness(data):
 
 def c06_mutant(data, mode):
     # Each variant omits/changes one defined semantic distinction.
+    if mode == "non_sent_fields" and any(s["status"] != "SENT" and (s["recipient"] is not None or s["receipt"]) for s in data):
+        return False
+    if mode == "unchanged_ready" and any(a["status"] == b["status"] == "READY" for a, b in zip(data,data[1:])):
+        return False
     if mode != "initial" and data[0]["status"] != "DRAFT":
         return False
     for snapshot in (data[-1:] if mode == "endpoint" else data):
@@ -106,14 +111,23 @@ def c06_mutant(data, mode):
                  "cancelled": {("CANCELLED", "READY")}}.get(mode, set())
         if a != b and (a, b) not in EDGES | extra:
             return False
-        if a == "SENT" and mode != "recipient" and prev["recipient"] != current["recipient"]:
-            return False
+        if a == "SENT" and mode != "recipient":
+            left, right = prev["recipient"], current["recipient"]
+            if mode == "recipient_casefold":
+                left, right = left.lower(), right.lower()
+            if mode == "recipient_normalize":
+                left, right = (unicodedata.normalize("NFC", x) for x in (left,right))
+            if left != right:
+                return False
     return True
 
 
 MUTANTS = {
     "C02": {"no_count": no_count, "global_ids": global_ids,
             "no_product_reuse": no_product_reuse, "no_id_uniqueness": no_id_uniqueness,
+            "casefold_ids": lambda data: c02(data) and all(len({x["id"].lower() for x in o}) == len(o) for o in data),
+            "normalize_ids": lambda data: c02(data) and all(len({unicodedata.normalize("NFC", x["id"]) for x in o}) == len(o) for o in data),
+            "nonempty_ids": lambda data: c02(data) and all(x["id"] for o in data for x in o),
             "nonempty": lambda data: c02(data) and all(data),
             "at_least_one": lambda data: all(len({x["id"] for x in o}) == len(o)
                                              and all(x["products"] for x in o) for o in data)},
@@ -123,7 +137,7 @@ MUTANTS = {
             "ignore_role": lambda d: d["active"] and not d["suspended"],
             "deny_all": lambda d: False},
     "C06": {m: (lambda d, m=m: c06_mutant(d, m)) for m in
-            ("initial", "endpoint", "truthiness", "direct", "cancelled", "recipient")},
+            ("initial", "endpoint", "truthiness", "direct", "cancelled", "recipient", "non_sent_fields", "unchanged_ready", "recipient_casefold", "recipient_normalize")},
 }
 
 
