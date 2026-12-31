@@ -75,6 +75,9 @@ The script checks the exact D4.3a authority blob and always reports
 No scored documents are exported to an agent. This is a capability
 inventory, not a security certification or a signed attestation.
 
+After Q0, see the [synthetic smoke preparation](smoke-plan.md) for the
+current owner-confirmed configuration and the non-scored fixture.
+
 ## Qualification matrix after Q0
 
 All items are initially **NOT TESTED**. A stage may be tested only on a
