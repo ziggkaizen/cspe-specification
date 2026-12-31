@@ -6,13 +6,13 @@ CSPE aims to express complex software semantics through simple, composable, expl
 
 ## Status
 
-**Discovery and design.** D2-C1 consolidates the experimental K0–K2 language design into a proposed bounded candidate for structural tooling. An experimental syntax-only reference parser exists; no normative CSPE language version, grammar, core vocabulary or conformance suite has yet been released.
+**Discovery and design.** D2-C1 consolidates the experimental K0–K2 language design into a proposed bounded candidate for structural tooling. An experimental reference parser and structural validator with a CLI exist; no normative CSPE language version, grammar, core vocabulary or conformance suite has yet been released.
 
 ## Start here
 
 - [Consolidated experimental candidate D2-C1](design/d2-candidate-c1.md) - current proposed grammar, interpretation and scope for D3, not a release.
 - [D3.1 reference representation](design/d3-1-reference-representation.md) - proposed AST, parser strategy and structural tooling contracts.
-- [Experimental D3.2 syntax parser](tools/reference_parser/README.md) - deterministic syntax-only API; no structural name or type validation yet.
+- [Experimental D3.3 structural validator](tools/reference_parser/README.md) - deterministic syntax and structural name/type validation APIs and CLI; broader conformance audit pending.
 - [Consolidation and corpus coverage](research/evaluations/d2-4-consolidation.md) - case exercises, limitations and tooling handoff.
 - [Language design proposal](design/language-design.md) - research synthesis and proposed architecture.
 - [Research programme](research/README.md) - how the language will be investigated and evaluated.
