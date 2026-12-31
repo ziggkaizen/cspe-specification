@@ -1,0 +1,4 @@
+# Exact revision pins in the D3.2 checks must remain byte-identical on checkout.
+design/d2-candidate-c1.md text eol=lf
+conformance/d3-1/fixtures.json text eol=lf
+research/evaluations/d2-4-consolidation.md text eol=lf
