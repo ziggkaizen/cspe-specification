@@ -1,0 +1,47 @@
+{
+  "baseline": "aa20eccf0a3d408d781771d5e71af241fed39e68",
+  "candidate": "b56a33a0e7ac271b09d357afacd98df7e43c85cc",
+  "files": {
+    "README.md": "0a5d09a5b74bcf70c39ccfd4df7f48c67ba796ba610f1a99c34714f995d2d718",
+    "cases.json": "f76e1313c57c5c43173895d689a46026dedb1ec1f30e942eea6cb6e47bb90ee5",
+    "oracle.py": "ad6c0220e81668b6ac2e3b56c07a4ebf648346ae86de687b62c9c7702c8d4208",
+    "orientation.json": "1a034d533fbd7b73481fa9bf2c4182ac385f800c207c9f148ae8c50f67904e6f",
+    "pilot.py": "3f07521ced6fec2a7163fd634ab4f14d1d32a0b4bfb857f02d4e50b64c952cd2",
+    "starter.py": "989c1f014376172cadebf248fb49604f142c61e050ab6172bf297fe5d0dc20e4",
+    "test_pilot.py": "5c4f392e075e4447691a26a19efb827e10a4bce822f9923c57cc98fbf53327d1"
+  },
+  "pins": {
+    "design/d2-candidate-c1.md": "b56a33a0e7ac271b09d357afacd98df7e43c85cc",
+    "research/corpus/d1-reference-corpus.md": "c3dbf6dda89a10dbd270a616680d8a6e7ad13eb6",
+    "research/evaluations/d4-1-evaluation-protocol.md": "e49746431cf50ff54be6ef2a2777a308b3f5249e",
+    "tools/reference_parser/parser.py": "7726cf3867ab9c78a2daecd055a4ad0e549828ca",
+    "tools/reference_parser/validator.py": "839ce2ccb4576cccf16faadfa47b4be53c95ac41"
+  },
+  "status": "draft_public_pilot_only",
+  "structural_validation": {
+    "C02": {
+      "body_sha256": "17057b946645b96460d2088ae2cc0d236952be750e2f8cd94c8eb53d166fd889",
+      "external_review": "not_assessed",
+      "result_sha256": "130b0f7861c85353e13bcddc1f26b3806de5fbea03cfc8051c5c9f5a5b16604d",
+      "structural": "valid"
+    },
+    "C03": {
+      "body_sha256": "93671b9e446ceeacfb5d588c5f5cd31679a36694b7db9a054c37529fbcc30cc0",
+      "external_review": "not_assessed",
+      "result_sha256": "f795a0ee132f7870c1d1496559eb263b40153f3ce2d46f41c95b29304fac11e5",
+      "structural": "valid"
+    },
+    "C06": {
+      "body_sha256": "243d7c45e3e209f84ce2fd805f918579f4c66f34808d5861f8fbc040845c47db",
+      "external_review": "not_assessed",
+      "result_sha256": "070967fba729854d09586ed249200423cadd6f10d2b24eff24420c518bf83195",
+      "structural": "valid"
+    },
+    "practice": {
+      "body_sha256": "f54308e174cb0206f081c12d1e030c6855cf3708a3f33c198ddbff2955cefa05",
+      "external_review": "not_assessed",
+      "result_sha256": "4c740f4cbd23ac6371adb77011150f34f84bd102a42e82f62003b51f079cccd6",
+      "structural": "valid"
+    }
+  }
+}

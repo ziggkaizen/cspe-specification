@@ -9,3 +9,11 @@ design/kernel-k2.md text eol=lf
 research/evaluations/d2-1-k0-evaluation.md text eol=lf
 research/evaluations/d2-2-k1-evaluation.md text eol=lf
 research/evaluations/d2-3-k2-evaluation.md text eol=lf
+# D4.2 source and draft pilot kit byte pins.
+research/corpus/d1-reference-corpus.md text eol=lf
+research/evaluations/d4-1-evaluation-protocol.md text eol=lf
+tools/reference_parser/parser.py text eol=lf
+tools/reference_parser/validator.py text eol=lf
+research/evaluations/d4-2/*.json text eol=lf
+research/evaluations/d4-2/*.py text eol=lf
+research/evaluations/d4-2/*.md text eol=lf
