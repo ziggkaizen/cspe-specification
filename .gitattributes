@@ -2,3 +2,10 @@
 design/d2-candidate-c1.md text eol=lf
 conformance/d3-1/fixtures.json text eol=lf
 research/evaluations/d2-4-consolidation.md text eol=lf
+# Historical corpus byte pins used by D3.4.
+design/kernel-k0.md text eol=lf
+design/kernel-k1.md text eol=lf
+design/kernel-k2.md text eol=lf
+research/evaluations/d2-1-k0-evaluation.md text eol=lf
+research/evaluations/d2-2-k1-evaluation.md text eol=lf
+research/evaluations/d2-3-k2-evaluation.md text eol=lf
