@@ -1,6 +1,6 @@
 # Research programme
 
-**Current activity:** Evaluation design (D4 on the [roadmap](../ROADMAP.md)); see the [proposed protocol](evaluations/d4-1-evaluation-protocol.md) and [evaluation source register](sources/d4-evaluation-source-register.md). The [draft public pilot kit](evaluations/d4-2/README.md) has undergone [independent review and preflight](evaluations/d4-3-admission-preflight.md); live execution remains gated and there are no measured D4 results yet.
+**Current activity:** Evaluation design (D4 on the [roadmap](../ROADMAP.md)); see the [proposed protocol](evaluations/d4-1-evaluation-protocol.md) and [evaluation source register](sources/d4-evaluation-source-register.md). The [draft public pilot kit](evaluations/d4-2/README.md) has undergone [independent review and preflight](evaluations/d4-3-admission-preflight.md); the [native host qualification](evaluations/d4-3b/README.md) begins with passive inventory; live execution remains gated and there are no measured D4 results yet.
 
 Research findings inform language design; they do not establish normative rules. The [language design proposal](../design/language-design.md) records current hypotheses and proposed architecture.
 

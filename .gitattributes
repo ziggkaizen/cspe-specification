@@ -17,3 +17,7 @@ tools/reference_parser/validator.py text eol=lf
 research/evaluations/d4-2/*.json text eol=lf
 research/evaluations/d4-2/*.py text eol=lf
 research/evaluations/d4-2/*.md text eol=lf
+# D4.3b exact authority and qualification artifacts.
+research/evaluations/d4-3-admission-preflight.md text eol=lf
+research/evaluations/d4-3b/*.py text eol=lf
+research/evaluations/d4-3b/*.md text eol=lf
