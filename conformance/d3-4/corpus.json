@@ -1,0 +1,371 @@
+{
+  "candidate_id": "D2-C1",
+  "candidate_blob": "b56a33a0e7ac271b09d357afacd98df7e43c85cc",
+  "documents": [
+    {
+      "path": "design/kernel-k0.md",
+      "blob": "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d",
+      "cases": [
+        {
+          "id": "EDIT_01",
+          "fence": "cspe-k0",
+          "body_sha256": "5121005c8a327269d0e43915efce5997d1586ba076ed029bb4ee49355d419afb",
+          "original_selector": [
+            "K0",
+            "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d"
+          ],
+          "expected_status": "valid"
+        }
+      ]
+    },
+    {
+      "path": "design/kernel-k1.md",
+      "blob": "c10cdbb2795943559a6e165cde7c14ff59ce188c",
+      "cases": [
+        {
+          "id": "LIFE_01",
+          "fence": "cspe-k1",
+          "body_sha256": "b157f0560dd4f2f09a0b66f57221da4c4ed6f697145eabfd047e689d5cd3e057",
+          "original_selector": [
+            "K1",
+            "c10cdbb2795943559a6e165cde7c14ff59ce188c"
+          ],
+          "expected_status": "valid"
+        }
+      ]
+    },
+    {
+      "path": "design/kernel-k2.md",
+      "blob": "0a9e2fc6abb61fd84a0109e0e726df21b1bdeecd",
+      "cases": []
+    },
+    {
+      "path": "research/evaluations/d2-1-k0-evaluation.md",
+      "blob": "6d533a02a07770747a31ffdf13f644dae5edae6a",
+      "cases": [
+        {
+          "id": "C02_R1",
+          "fence": "cspe-k0",
+          "body_sha256": "17057b946645b96460d2088ae2cc0d236952be750e2f8cd94c8eb53d166fd889",
+          "original_selector": [
+            "K0",
+            "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d"
+          ],
+          "expected_status": "valid"
+        },
+        {
+          "id": "C03_R1",
+          "fence": "cspe-k0",
+          "body_sha256": "93671b9e446ceeacfb5d588c5f5cd31679a36694b7db9a054c37529fbcc30cc0",
+          "original_selector": [
+            "K0",
+            "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d"
+          ],
+          "expected_status": "valid"
+        },
+        {
+          "id": "C10_R1",
+          "fence": "cspe-k0",
+          "body_sha256": "b469357c67cf5ed37e29191c38e547e2cadd6a0aeff608b6bd5951c0eb6be812",
+          "original_selector": [
+            "K0",
+            "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d"
+          ],
+          "expected_status": "valid"
+        },
+        {
+          "id": "C11_R1",
+          "fence": "cspe-k0",
+          "body_sha256": "4b895196c86892585c984fa1c5d2a516800739eb38eabdeda041de21cad4ab80",
+          "original_selector": [
+            "K0",
+            "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d"
+          ],
+          "expected_status": "valid"
+        },
+        {
+          "id": "C17_R1",
+          "fence": "cspe-k0",
+          "body_sha256": "8d1d0ad6f3436dc7d663a07fc62951d68c1a7edf82d72f1aa76764d08dd518af",
+          "original_selector": [
+            "K0",
+            "c3a272c1fe4c5a85eb06ba6b3b6a1db8a977898d"
+          ],
+          "expected_status": "valid"
+        }
+      ]
+    },
+    {
+      "path": "research/evaluations/d2-2-k1-evaluation.md",
+      "blob": "253795391b9dd8c386ab8efc7bd1af0e11d8d9de",
+      "cases": [
+        {
+          "id": "C01_R1",
+          "fence": "cspe-k1",
+          "body_sha256": "a16b8e8b3522bf215baa6950d83c5677d6728efa473ac318400006972f635899",
+          "original_selector": [
+            "K1",
+            "c10cdbb2795943559a6e165cde7c14ff59ce188c"
+          ],
+          "expected_status": "invalid",
+          "diagnostic": {
+            "phase": "SYNTAX",
+            "code": "UNEXPECTED_TOKEN",
+            "span": [
+              667,
+              670
+            ]
+          },
+          "grouping_proposal": {
+            "edits": [
+              {
+                "old": "EXISTS validation IN Event (validates(validation, upload) AND before(validation, event))",
+                "new": "EXISTS validation IN Event ((validates(validation, upload) AND before(validation, event)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS event IN Event (attempts_write(event, upload) OR mutates(event, upload))",
+                "new": "EXISTS event IN Event ((attempts_write(event, upload) OR mutates(event, upload)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS reply IN Event (responds(reply, upload, ACCEPTED) AND before(event, reply))",
+                "new": "EXISTS reply IN Event ((responds(reply, upload, ACCEPTED) AND before(event, reply)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS success IN Event (write_succeeded(success, upload) AND before(success, event))",
+                "new": "EXISTS success IN Event ((write_succeeded(success, upload) AND before(success, event)))",
+                "count": 1
+              }
+            ],
+            "body_sha256": "74ce627ffe7847d1b3de5daa3cec551d29381c78ed74b4a49d7e9173de4ecbe4",
+            "expected_status": "valid"
+          }
+        },
+        {
+          "id": "C04_R1",
+          "fence": "cspe-k1",
+          "body_sha256": "3259be8ab4919370210c0efb06f19dd901726aed0ed493e325a763fa1fb74101",
+          "original_selector": [
+            "K1",
+            "c10cdbb2795943559a6e165cde7c14ff59ce188c"
+          ],
+          "expected_status": "valid"
+        },
+        {
+          "id": "C06_R1",
+          "fence": "cspe-k1",
+          "body_sha256": "243d7c45e3e209f84ce2fd805f918579f4c66f34808d5861f8fbc040845c47db",
+          "original_selector": [
+            "K1",
+            "c10cdbb2795943559a6e165cde7c14ff59ce188c"
+          ],
+          "expected_status": "valid"
+        },
+        {
+          "id": "C10_R1-k1",
+          "fence": "cspe-k1",
+          "body_sha256": "54d9f77bedc0824fed691ac11af22f47cf1fb280df3c0e505e6647b234628087",
+          "original_selector": [
+            "K1",
+            "c10cdbb2795943559a6e165cde7c14ff59ce188c"
+          ],
+          "expected_status": "invalid",
+          "diagnostic": {
+            "phase": "SYNTAX",
+            "code": "UNEXPECTED_TOKEN",
+            "span": [
+              731,
+              734
+            ]
+          },
+          "grouping_proposal": {
+            "edits": [
+              {
+                "old": "EXISTS check IN Event (checked(check, request) AND before(check, event))",
+                "new": "EXISTS check IN Event ((checked(check, request) AND before(check, event)))",
+                "count": 1
+              }
+            ],
+            "body_sha256": "f55d55c152d06b2e55f750c341a891089856883755d71f28c17bb0d3ec586203",
+            "expected_status": "valid"
+          }
+        }
+      ]
+    },
+    {
+      "path": "research/evaluations/d2-3-k2-evaluation.md",
+      "blob": "b44c5cf442d8834bdc72d1857bc0a278a6f3e828",
+      "cases": [
+        {
+          "id": "C07_R1",
+          "fence": "cspe-k2",
+          "body_sha256": "a6ace145a2985bbc76c7f3a681482aafb4727787093bc9d3f776c523a18fab86",
+          "original_selector": [
+            "K2",
+            "0a9e2fc6abb61fd84a0109e0e726df21b1bdeecd"
+          ],
+          "expected_status": "invalid",
+          "diagnostic": {
+            "phase": "SYNTAX",
+            "code": "UNEXPECTED_TOKEN",
+            "span": [
+              507,
+              510
+            ]
+          },
+          "grouping_proposal": {
+            "edits": [
+              {
+                "old": "EXACTLY 1 event IN Event (compares(event, claim) AND assigns(event, claim))",
+                "new": "EXACTLY 1 event IN Event ((compares(event, claim) AND assigns(event, claim)))",
+                "count": 1
+              }
+            ],
+            "body_sha256": "68c6dcf79f27c3749ba10f65069042d39563ee16cafa1647cb6c149babf45042",
+            "expected_status": "valid"
+          }
+        },
+        {
+          "id": "C08_R1",
+          "fence": "cspe-k2",
+          "body_sha256": "bac67ccfe05a9466a0f2043fb0da5a42445533627aa8aa5dc26ccf568b266df6",
+          "original_selector": [
+            "K2",
+            "0a9e2fc6abb61fd84a0109e0e726df21b1bdeecd"
+          ],
+          "expected_status": "invalid",
+          "diagnostic": {
+            "phase": "SYNTAX",
+            "code": "UNEXPECTED_TOKEN",
+            "span": [
+              2002,
+              2005
+            ]
+          },
+          "grouping_proposal": {
+            "edits": [
+              {
+                "old": "EXISTS attempt IN Attempt (request_id(attempt) = id AND commit(event, attempt))",
+                "new": "EXISTS attempt IN Attempt ((request_id(attempt) = id AND commit(event, attempt)))",
+                "count": 2
+              },
+              {
+                "old": "EXISTS record IN DurableRecord (record_at(request_id(attempt), post(event), record) AND record_payload(record) = payload(attempt))",
+                "new": "EXISTS record IN DurableRecord ((record_at(request_id(attempt), post(event), record) AND record_payload(record) = payload(attempt)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS item IN QueueItem (item_at(request_id(attempt), post(event), item) AND item_payload(item) = payload(attempt))",
+                "new": "EXISTS item IN QueueItem ((item_at(request_id(attempt), post(event), item) AND item_payload(item) = payload(attempt)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS record IN DurableRecord (record_at(request_id(ack_attempt(ack)), pre(ack_at(ack)), record) AND record_payload(record) = payload(ack_attempt(ack)) AND record_receipt(record) = ack_receipt(ack))",
+                "new": "EXISTS record IN DurableRecord ((record_at(request_id(ack_attempt(ack)), pre(ack_at(ack)), record) AND record_payload(record) = payload(ack_attempt(ack)) AND record_receipt(record) = ack_receipt(ack)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS event IN Event (commit(event, original) AND before(event, ack_at(ack)))",
+                "new": "EXISTS event IN Event ((commit(event, original) AND before(event, ack_at(ack))))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS original IN Attempt (request_id(original) = request_id(ack_attempt(ack)) AND EXISTS event IN Event ((commit(event, original) AND before(event, ack_at(ack)))))",
+                "new": "EXISTS original IN Attempt ((request_id(original) = request_id(ack_attempt(ack)) AND EXISTS event IN Event ((commit(event, original) AND before(event, ack_at(ack))))))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS event IN Event (mutates_effect(event, attempt) OR enqueues(event, attempt) OR commit(event, attempt))",
+                "new": "EXISTS event IN Event ((mutates_effect(event, attempt) OR enqueues(event, attempt) OR commit(event, attempt)))",
+                "count": 1
+              },
+              {
+                "old": "EXISTS refusal IN Event (conflict(refusal, attempt) AND before(invocation(attempt), refusal))",
+                "new": "EXISTS refusal IN Event ((conflict(refusal, attempt) AND before(invocation(attempt), refusal)))",
+                "count": 1
+              }
+            ],
+            "body_sha256": "a3ea51a598a5418625edfe12539e0866f7c317ff2c8b81d7d4585bc975f6c00e",
+            "expected_status": "valid"
+          }
+        },
+        {
+          "id": "C09_R1",
+          "fence": "cspe-k2",
+          "body_sha256": "5fd207e8b847a5fcfee8d306e672ac97269dd8c2ce3b497137f9587d414f565e",
+          "original_selector": [
+            "K2",
+            "0a9e2fc6abb61fd84a0109e0e726df21b1bdeecd"
+          ],
+          "expected_status": "invalid",
+          "diagnostic": {
+            "phase": "SYNTAX",
+            "code": "UNEXPECTED_TOKEN",
+            "span": [
+              1234,
+              1237
+            ]
+          },
+          "grouping_proposal": {
+            "edits": [
+              {
+                "old": "EXISTS removal IN Removal (removes(removal, session) AND removal_time(removal) >= expiry(session) AND removal_time(removal) <= advance(expiry(session), 30 seconds))",
+                "new": "EXISTS removal IN Removal ((removes(removal, session) AND removal_time(removal) >= expiry(session) AND removal_time(removal) <= advance(expiry(session), 30 seconds)))",
+                "count": 1
+              }
+            ],
+            "body_sha256": "39946220fc881aa001e52de92f66d52f7181e0a20a7d08a8142b1c3ca18af0c4",
+            "expected_status": "valid"
+          }
+        }
+      ]
+    },
+    {
+      "path": "research/evaluations/d2-4-consolidation.md",
+      "blob": "7f616e8ad4ca55fbc26194418aca42e7e018b3d3",
+      "cases": [
+        {
+          "id": "C12_R1",
+          "fence": "cspe-d2-c1",
+          "body_sha256": "a5cf078a26f9fff2548c7256b5edbaa3cdaedf3af55f669e6630860612ab997e",
+          "original_selector": [
+            "D2-C1",
+            "6fd493f2f7e53cfaee747dc0f51265ba64075e53"
+          ],
+          "expected_status": "invalid",
+          "diagnostic": {
+            "phase": "SYNTAX",
+            "code": "UNEXPECTED_TOKEN",
+            "span": [
+              467,
+              470
+            ]
+          },
+          "grouping_proposal": {
+            "edits": [
+              {
+                "old": "EXISTS resource IN Resource (\n      verified(attempt, resource, checked_at(attempt))\n      AND verified(attempt, resource, gate_at(attempt))\n      AND granted(attempt, resource, gate_at(attempt)))",
+                "new": "EXISTS resource IN Resource ((\n      verified(attempt, resource, checked_at(attempt))\n      AND verified(attempt, resource, gate_at(attempt))\n      AND granted(attempt, resource, gate_at(attempt))))",
+                "count": 1
+              }
+            ],
+            "body_sha256": "3602b01e985041587b8bc1eeadd46e14694e7590466d90c00ba2f33ac2d7ccaa",
+            "expected_status": "valid"
+          }
+        },
+        {
+          "id": "C16_R1",
+          "fence": "cspe-d2-c1",
+          "body_sha256": "6b6fd3210f43ab06f970eee84619146716e7254b5b53e04b5f40267ac18cd057",
+          "original_selector": [
+            "D2-C1",
+            "6fd493f2f7e53cfaee747dc0f51265ba64075e53"
+          ],
+          "expected_status": "valid"
+        }
+      ]
+    }
+  ]
+}
