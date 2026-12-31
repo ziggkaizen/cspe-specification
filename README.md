@@ -14,7 +14,8 @@ CSPE aims to express complex software semantics through simple, composable, expl
 - [D3.1 reference representation](design/d3-1-reference-representation.md) - proposed AST, parser strategy and structural tooling contracts.
 - [Experimental D3.3 structural validator](tools/reference_parser/README.md) - deterministic syntax and structural name/type validation APIs and CLI; bounded structural validation only.
 - [D3.4 structural conformance audit](research/evaluations/d3-4-verification.md) - pinned corpus inventory, explicit grouping proposals, adversarial regressions and limits.
-- [D4.2 pilot kit](research/evaluations/d4-2/README.md) - draft synthetic cases, three variants, isolated dry-run packs and checks; admission pending.
+- [D4.3 admission preflight](research/evaluations/d4-3-admission-preflight.md) - independent reviews, corrected public pilot and proposed reduced resource envelope; live execution not authorized.
+- [D4.2 pilot kit](research/evaluations/d4-2/README.md) - synthetic cases, three variants, isolated dry-run packs and checks; revised in D4.3a.
 - [D4.1 evaluation protocol](research/evaluations/d4-1-evaluation-protocol.md) - proposed controlled human and agent evaluation, not measured results.
 - [Consolidation and corpus coverage](research/evaluations/d2-4-consolidation.md) - case exercises, limitations and tooling handoff.
 - [Language design proposal](design/language-design.md) - research synthesis and proposed architecture.

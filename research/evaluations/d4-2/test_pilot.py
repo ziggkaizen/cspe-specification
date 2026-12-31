@@ -41,6 +41,25 @@ class Pilot(unittest.TestCase):
             self.assertEqual(len({r["case_id"] for r in humans if r["subject"]==person}),3)
             self.assertEqual(len({r["arm"] for r in humans if r["subject"]==person}),3)
 
+    def test_reduced_agent_schedule(self):
+        schedule=pilot.allocations(4129,"agent-reduced")
+        self.assertEqual(len(schedule),18)
+        self.assertEqual(schedule,pilot.allocations(4129,"agent-reduced"))
+        for track in ("interpretation","implementation"):
+            runs=[r for r in schedule if r["track"]==track]
+            self.assertEqual(Counter((r["case_id"],r["arm"]) for r in runs),
+                             {(c,a):1 for c in self.data["case_order"] for a in "ABC"})
+            self.assertEqual(Counter((r["period"],r["arm"]) for r in runs),
+                             {(p,a):1 for p in (1,2,3) for a in "ABC"})
+        with tempfile.TemporaryDirectory() as tmp:
+            path=pilot.prepare(Path(tmp)/"draft",4129,"agent-reduced")
+            self.assertEqual(len(list((path/"participants").iterdir())),18)
+            self.assertEqual(len(list((path/"reviewers").iterdir())),9)
+            self.assertEqual(len(list((path/"assessors").iterdir())),18)
+            summary=pilot.validate_evidence(pilot.read(path/"evidence-draft.json"),pilot.read(path/"manifest.json"))
+            self.assertEqual(sum(g["assigned"] for g in summary["groups"].values()),18)
+            self.assertEqual(sum(summary["groups"][f"human/{a}"]["assigned"] for a in "ABC"),0)
+
     def test_exports(self):
         with tempfile.TemporaryDirectory() as tmp:
             out=pilot.prepare(Path(tmp)/"draft",4129)
@@ -52,7 +71,7 @@ class Pilot(unittest.TestCase):
                 folder=out/"participants"/run["run_id"]
                 names={p.name for p in folder.iterdir()}
                 permitted={"context.txt","policy.txt","orientation.json"}
-                if run["arm"]=="A": permitted.add("notation.md")
+                self.assertNotIn("notation.md", names)
                 if run["track"]=="implementation":
                     permitted |= {"starter.py","visible.json","test_visible.py"}
                     self.assertEqual(len(pilot.read(folder/"visible.json")),1)
@@ -61,7 +80,7 @@ class Pilot(unittest.TestCase):
                     self.assertEqual(review["policy"],(folder/"policy.txt").read_text())
                 else:
                     permitted |= {"questions.json","answer-template.json"}
-                    self.assertTrue(all(set(q)=={"id","prompt"} for q in pilot.read(folder/"questions.json")))
+                    self.assertTrue(all(set(q)=={"id","prompt","kind"} for q in pilot.read(folder/"questions.json")))
                 self.assertEqual(names,permitted)
                 assessment=pilot.read(out/"assessors"/(run["run_id"]+".json"))
                 self.assertFalse({"arm","subject","arms","policy"} & set(assessment))
@@ -85,7 +104,7 @@ class Pilot(unittest.TestCase):
         e["submissions"].append(dict(run_id=rid,round=0,artifact_sha256=h,submitted_utc="2026-12-31T00:00:10Z"))
         for n in (1,2):
             e["assessments"].append(dict(run_id=rid,round=0,assessor_id=f"synthetic-{n}",role="assessor",blinded=True,
-                rubric="pilot-r1-draft",judgments={p0["id"]:True for p0 in self.data["cases"][run["case_id"]]["canonical"]},
+                rubric=pilot.REVISION,judgments={p0["id"]:True for p0 in self.data["cases"][run["case_id"]]["canonical"]},
                 strict_pass=True,evidence_sha256=zero))
         failed=next(r for r in e["allocations"] if r["track"]=="implementation" and r["arm"]=="B")
         failed["status"]="task_failure"
@@ -145,6 +164,19 @@ class Pilot(unittest.TestCase):
         invalid(lambda e:e["cases"][0].update(context_sha256="0"*64))
         invalid(lambda e:e["allocations"][0].update(arm="D"))
         invalid(lambda e:e["events"][0].update(retry=True))
+        def orphan_repair(e):
+            e["events"].insert(2,dict(e["events"][1],phase="repair",attempt_id="fix",sequence=3,
+                start="2026-12-31T00:00:12Z",end="2026-12-31T00:00:14Z",elapsed_seconds=2,
+                active_seconds=2,output_sha256="f"*64))
+        invalid(orphan_repair)
+        e=self.completed();rid=e["submissions"][0]["run_id"]
+        e["events"].insert(2,dict(e["events"][1],phase="repair",attempt_id="fix",sequence=3,
+                start="2026-12-31T00:00:12Z",end="2026-12-31T00:00:14Z",elapsed_seconds=2,
+                active_seconds=2,status="task_failure",reason="synthetic failure",output_sha256=None))
+        next(r for r in e["allocations"] if r["run_id"]==rid)["status"]="task_failure"
+        s=pilot.validate_evidence(e,self.manifest)
+        self.assertEqual(s["groups"]["implementation/A"]["first_strict_correct"],1)
+        self.assertEqual(s["groups"]["implementation/A"]["final_strict_correct"],0)
 
 
 if __name__=="__main__":
