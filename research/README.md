@@ -1,6 +1,6 @@
 # Research programme
 
-**Current activity:** Semantic discovery (D1 on the [roadmap](../ROADMAP.md)).
+**Current activity:** Evaluation design (D4 on the [roadmap](../ROADMAP.md)); see the [proposed protocol](evaluations/d4-1-evaluation-protocol.md) and [evaluation source register](sources/d4-evaluation-source-register.md). No measured D4 results yet.
 
 Research findings inform language design; they do not establish normative rules. The [language design proposal](../design/language-design.md) records current hypotheses and proposed architecture.
 
