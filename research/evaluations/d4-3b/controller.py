@@ -73,7 +73,7 @@ def validate_kit(root):
     actual = {
         path.relative_to(root).as_posix(): digest(path.read_bytes())
         for path in root.rglob("*")
-        if path.is_file() and path.name != "bundle-hashes.json"
+        if path.is_file() and path != root / "bundle-hashes.json"
     }
     require(saved == actual, "pilot kit custody/hash mismatch")
     require(evidence["protocol"]["profile"] == "agent-reduced" and
