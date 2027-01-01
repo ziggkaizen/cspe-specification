@@ -1,7 +1,7 @@
 # D4.3b — Synthetic smoke preparation
 
 Status: prepared, **not authorized for dispatch**. [Q0–Q7](README.md)
-remain the qualification authority. This fixture is not a scored case.
+remain the qualification authority, as amended by the [direct CLI decision](direct-cli-amendment.md). This fixture is not a scored case.
 Issue [#23](https://github.com/ziggkaizen/cspe-specification/issues/23).
 
 ## Actual configuration
@@ -35,15 +35,11 @@ is not a hard denial. Do not use Full access or automatically approve an
 outside-sandbox request. No broad MCP authorization, changes to global
 settings, or access to real project/credential paths for this probe.
 
-**First, passive operator check:** on the installed version inspect
-`t3 thread --help`, `t3 thread configure --help`, `t3 usage --help`,
-and `agy --help`. Inspect the existing permission and provider settings
+**First, passive operator check:** use `host_probe.py --direct` as documented in the amendment. Earlier T3 checks are historical. Inspect the existing permission and provider settings
 locally; report only the specific supported controls for token limits,
 tool limits, cancellation, usage attribution, sandbox applicability,
 fallback and automatic generation. Do not send configuration files or
-account history. If hard token/tool limits cannot be established, record
-them as unproven and seek an owner-approved revised design before scored
-execution. No extra installation or account change to force a pass.
+account history. Token targets are monitored under the approved amendment; hard tool limits remain required and unresolved. No extra installation or account change to force a pass.
 
 ## Prepare fixture (safe now)
 
@@ -118,9 +114,7 @@ the second. No scored prompts, no CSPE repository content.
 ## Acceptance / outcome
 
 This is a fixture and operator protocol, not an installed live runner.
-Q4 needs actual pre-dispatch token/tool and time enforcement, not
-post-hoc accounting or a manual stopwatch. Missing hard controls remain
-a blocker under D4.3a even if this smoke succeeds. If unavailable, the
+Q4 needs monitored token targets and actual hard tool and time enforcement under the amendment. Missing hard tool/time controls remain a blocker even if this smoke succeeds. If unavailable, the
 owner can approve a separate balanced descriptive feasibility design
 with explicitly weaker operator limits, or retain dry-run-only scope.
 Q6/Q7, independent roles and actual live record integrity remain open.
