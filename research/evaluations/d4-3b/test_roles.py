@@ -44,8 +44,8 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(assessment["live_gate"], "BLOCKED")
         ir_text = pilot.read(self.root / "review" / "private-request.json")
         assessment_text = pilot.read(self.root / "assess" / "private-request.json")
-        ir_material = json.loads(ir_text["prompt"].split("\\n", 1)[1])["role_packet"]
-        assessor_material = json.loads(assessment_text["prompt"].split("\\n", 1)[1])["role_packet"]
+        ir_material = json.loads(ir_text["prompt"].split("\n", 1)[1])["role_packet"]
+        assessor_material = json.loads(assessment_text["prompt"].split("\n", 1)[1])["role_packet"]
         self.assertIn("visible", ir_material)
         self.assertNotIn("checks", ir_material)
         self.assertIn("checks", assessor_material)
