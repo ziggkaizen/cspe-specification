@@ -155,6 +155,7 @@ def ingest(private_request, stream, out):
         "status": "accepted_for_review" if accepted else "quarantined",
         "reason": error if error else (
             "tool_attempt_or_non_success" if not accepted else None),
+        "session_sha256": parsed["session_sha256"] if parsed else None,
         "usage": parsed["usage"] if parsed else None,
         "elapsed_seconds": parsed["duration_seconds"] if parsed else None,
         "observed_tool_steps": parsed["observed_tool_steps"] if parsed else None,
