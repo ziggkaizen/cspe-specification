@@ -78,7 +78,7 @@ class RoleTests(unittest.TestCase):
                           "total_tokens": 70}}},
         ]
         (review_stream / "raw.jsonl").write_text(
-            "\\n".join(json.dumps(e) for e in events) + "\\n")
+            "\n".join(json.dumps(e) for e in events) + "\n")
         ingest(self.root / "review-request" / "private-request.json",
                review_stream / "raw.jsonl", self.root / "review-receipt")
         result = prepare_repair(
