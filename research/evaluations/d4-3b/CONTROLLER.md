@@ -1,0 +1,103 @@
+# D4.3d — Offline controller and evidence custody
+
+Status: **implementation for synthetic preparation and offline review only**.
+Authority: [D4.1](../d4-1-evaluation-protocol.md),
+[D4.2 kit](../d4-2/README.md), [issue #23](https://github.com/ziggkaizen/cspe-specification/issues/23),
+[direct CLI amendment](direct-cli-amendment.md) and
+[text-only amendment](text-pilot-amendment.md).
+
+This layer introduces **no model dispatch** and **does not execute model-generated code**.
+It is not an experimental release, independent review or security certification.
+The original D4.2 pilot format stays authoritative. All receipts retain
+`live_gate=BLOCKED` until separately admitted instruments, roles, resources,
+routing, cancellation and custody have been verified and frozen.
+
+## Components
+
+- `request.py`: exact participant-file allowlists; no hidden oracle, canonical
+  case mapping, reviewer packets or other arms.
+- `controller.py prepare`: verifies current source pins, D4.2 draft evidence,
+  18 balanced `agent-reduced` allocations, **all** original draft bundle
+  hashes and an unstarted assignment. Emits a single private request.
+- `agy_evidence.py`: fail-closed parsing of one complete AGY JSON stream.
+  Records reported input/output/thinking/cache/total fields **as reported**,
+  plus a hashed session fingerprint and observed tool attempts. Advertised
+  tools in `init.tools` are not counted as attempted tools.
+- `controller.py ingest`: associates a private request with an
+  operator-supplied raw stream and saves raw bytes, response and receipt in
+  a new private directory. Missing/malformed streams and attempted tools
+  are quarantined. A clean receipt is **accepted for review**, not scored.
+  Association with the actual dispatched prompt is not cryptographically
+  proven. The controller never edits or approves the D4.2 evidence template.
+- `roles.py` and `controller.py role`: build separate offline packets for
+  workflow IR (assigned policy and visible checks, never hidden checks) and
+  neutral outcome assessment (canonical packet, no arm label). Consume only
+  a matching, non-quarantined private receipt and submission hash.
+  Assessors must be separately authorized and blinded operationally;
+  packet layout cannot prove identity, blindness or independence.
+- `audit.py`: detects repeated hashed AGY session IDs and rejects
+  quarantined/incomplete receipts. Distinct session IDs alone do not prove
+  independent assessors or separated agent memories.
+- `supervisor.py` and `process_probe.py`: bounded **local synthetic**
+  process supervision and Windows tree-termination check. They are not
+  an AGY dispatcher; a successful local kill does not prove provider-side
+  cancellation or the absence of background work. Output-size handling
+  is post-run detection, not a hard filesystem byte quota.
+
+## Safe offline exercise
+
+Use PowerShell from the repository root. Choose **fresh directories outside
+the repository**; keep the entire draft, its allocation key, raw streams
+and generated private request/assessment files under controller custody.
+
+```powershell
+python -m unittest discover -s research/evaluations/d4-3b -v
+python -m unittest discover -s research/evaluations/d4-2 -v
+
+$draft = Join-Path $HOME ("CSPE-D4-draft-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+python research/evaluations/d4-2/pilot.py prepare $draft --seed 4129 --profile agent-reduced
+
+$runId = (Get-Content (Join-Path $draft "allocation-key.json") -Raw |
+    ConvertFrom-Json | Select-Object -First 1).run_id
+$request = Join-Path $HOME ("CSPE-D4-request-" + (Get-Date -Format "yyyyMMdd-HHmmss"))
+python research/evaluations/d4-3b/controller.py prepare $draft $runId $request
+```
+
+This seed is only a **synthetic draft**; it is not approved as the live seed.
+The emitted `private-request.json` contains the complete participant
+prompt: do not publish it or supply the draft root to any participant.
+
+Only after independently authorized activity exists, the operator can
+capture an AGY `--output-format stream-json` transcript separately and
+run `controller.py ingest <private-request.json> <raw.jsonl> <new-output>`.
+For implementation submissions only, `controller.py role <draft> <run-id>
+workflow_review <private-receipt-dir> <new-output>` prepares a distinct
+IR request. `outcome_assessment` instead prepares the neutral assessor
+packet. Never send an assessor packet or hidden check to an implementer.
+Before making independence claims, compare actual receipts with
+`audit.py <receipt.json> [<receipt.json> ...]`.
+
+No code in this PR starts `agy`, consumes the Google subscription, invokes
+a dynamic API, or executes participant output. The original human phase
+still needs independent consent and recruitment approval.
+
+## Admission boundary and limitations
+
+The owner-provided tests established one restricted `read_file` denial,
+not complete tool containment. Many tools remained advertised; network,
+MCP, browser, shell and filesystem restrictions require independent checks.
+Hard pre-dispatch tool limits remain unverified. `--print-timeout` and
+local `taskkill` are not proofs of remote cancellation. No new scored
+allocation, review or hidden-test evaluation may be launched under this PR.
+
+To conduct the initial 9+9 feasibility pilot, the owner must separately
+approve a frozen configuration and resource limits, secure per-role
+execution, verified cancellation and billing attribution, and independent
+reviewers/assessors. Capture all first submissions, IR/repair rounds,
+failures, deviations and missing metering without selective reruns.
+Generated Python may be **inspected as text** now, but must not be executed
+on the ordinary host; executable checks require a qualified isolation
+boundary and human approval.
+
+For reproducibility, GitHub Actions runs the dependency-free D4.2/D4.3
+tests on standard Linux and Windows runners without model access.
