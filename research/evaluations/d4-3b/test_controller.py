@@ -100,3 +100,36 @@ class ControllerTests(unittest.TestCase):
         (src / "result.jsonl").write_bytes(stream())
         with self.assertRaises(ValueError):
             ingest(target, src / "result.jsonl", self.root / "receipt")
+
+    def test_rehashed_modified_bundle_rejected(self):
+        policy = self.draft / "participants" / self.run_id / "policy.txt"
+        policy.write_bytes(policy.read_bytes() + b"\nFOREIGN MATERIAL")
+        hashes = pilot.read(self.draft / "bundle-hashes.json")
+        hashes[policy.relative_to(self.draft).as_posix()] = digest(policy.read_bytes())
+        pilot.write(self.draft / "bundle-hashes.json", hashes)
+        with self.assertRaises(ValueError):
+            validate_kit(self.draft)
+
+    def test_wrong_phase_rejected(self):
+        prepare(self.draft, self.run_id, self.root / "request")
+        request = self.root / "request" / "private-request.json"
+        payload = pilot.read(request)
+        payload.update(phase="repair", round=True)
+        pilot.write(request, payload)
+        raw = self.root / "raw.jsonl"
+        raw.write_bytes(stream())
+        with self.assertRaises(ValueError):
+            ingest(request, raw, self.root / "bad")
+
+    def test_malformed_stream_quarantined_and_blank_suffix_accepted(self):
+        prepare(self.draft, self.run_id, self.root / "request")
+        request = self.root / "request" / "private-request.json"
+        raw = self.root / "raw.jsonl"
+        for i, malformed in enumerate((b'null\n', b'[]\n', b'{"event":"init","init":null}\n{"event":"result","result":null}\n')):
+            raw.write_bytes(malformed)
+            receipt = ingest(request, raw, self.root / f"invalid-{i}")
+            self.assertEqual(receipt["status"], "quarantined")
+        raw.write_bytes(stream() + b"\n  \n")
+        self.assertEqual(ingest(request, raw, self.root / "valid")["status"],
+                         "accepted_for_review")
+

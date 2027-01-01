@@ -99,3 +99,71 @@ class RoleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare_role(self.draft, self.run_id, "participant",
                          self.root / "receipt", self.root / "invalid")
+
+    def test_changed_raw_stream_rejected(self):
+        raw = self.root / "receipt" / "private-stream.jsonl"
+        raw.write_bytes(raw.read_bytes() + b"\n")
+        with self.assertRaises(ValueError):
+            prepare_role(self.draft, self.run_id, "workflow_review",
+                         self.root / "receipt", self.root / "bad")
+
+    def test_inconsistent_phase_in_receipt_rejected(self):
+        path = self.root / "receipt" / "receipt.json"
+        receipt = pilot.read(path)
+        receipt.update(phase="repair", round=0)
+        pilot.write(path, receipt)
+        with self.assertRaises(ValueError):
+            prepare_role(self.draft, self.run_id, "workflow_review",
+                         self.root / "receipt", self.root / "bad")
+
+    def test_reused_review_session_rejected(self):
+        prepare_role(self.draft, self.run_id, "workflow_review",
+                     self.root / "receipt", self.root / "review-request")
+        events = [json.loads(line) for line in
+                  (self.root / "stream" / "raw.jsonl").read_bytes().splitlines()]
+        events[-1]["result"]["response"] = json.dumps({"findings": [{
+            "finding_id": "F01", "evidence": "visible", "severity": "material",
+            "description": "Fix boundary"}]})
+        raw = self.root / "review.jsonl"
+        raw.write_bytes(("\n".join(map(json.dumps, events)) + "\n").encode())
+        ingest(self.root / "review-request" / "private-request.json", raw,
+               self.root / "review-receipt")
+        with self.assertRaises(ValueError):
+            prepare_repair(self.draft, self.run_id, self.root / "receipt",
+                           self.root / "review-receipt", self.root / "bad")
+
+
+    def test_second_round_and_third_review_rejection(self):
+        prior = self.root / "receipt"
+        for number in (1, 2):
+            review_request = self.root / f"review-request-{number}"
+            prepare_role(self.draft, self.run_id, "workflow_review", prior, review_request)
+            events = [json.loads(line) for line in
+                      (self.root / "stream" / "raw.jsonl").read_bytes().splitlines()]
+            session = f"review-{number}"
+            events[0]["conversation_id"] = session
+            events[-1]["result"]["conversation_id"] = session
+            events[-1]["result"]["response"] = json.dumps({"findings": [{
+                "finding_id": "F01", "evidence": "visible", "severity": "material",
+                "description": "Fix boundary"}]})
+            raw = self.root / f"review-{number}.jsonl"
+            raw.write_bytes(("\n".join(map(json.dumps, events)) + "\n").encode())
+            review = self.root / f"review-{number}"
+            ingest(review_request / "private-request.json", raw, review)
+            repair_request = self.root / f"repair-request-{number}"
+            result = prepare_repair(self.draft, self.run_id, prior, review, repair_request)
+            self.assertEqual(result["round"], number)
+            session = f"participant-{number}"
+            events[0]["conversation_id"] = session
+            events[-1]["result"]["conversation_id"] = session
+            events[-1]["result"]["response"] = f"def evaluate(data):\n    return {number} == 2\n"
+            raw = self.root / f"repair-{number}.jsonl"
+            raw.write_bytes(("\n".join(map(json.dumps, events)) + "\n").encode())
+            prior = self.root / f"repair-{number}"
+            ingest(repair_request / "private-request.json", raw, prior)
+        with self.assertRaises(ValueError):
+            prepare_role(self.draft, self.run_id, "workflow_review", prior,
+                         self.root / "forbidden-third")
+        assessment = prepare_role(self.draft, self.run_id, "outcome_assessment",
+                                  prior, self.root / "final-assessment")
+        self.assertEqual(assessment["round"], 2)

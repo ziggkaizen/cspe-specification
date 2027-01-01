@@ -17,32 +17,40 @@ routing, cancellation and custody have been verified and frozen.
 - `request.py`: exact participant-file allowlists; no hidden oracle, canonical
   case mapping, reviewer packets or other arms.
 - `controller.py prepare`: verifies current source pins, D4.2 draft evidence,
-  18 balanced `agent-reduced` allocations, **all** original draft bundle
-  hashes and an unstarted assignment. Emits a single private request.
+  18 balanced `agent-reduced` allocations, and the complete pristine draft
+  inventory regenerated from the checked source and recorded seed. A locally
+  rehashed modified bundle is rejected. Prepare and validate on the same OS
+  (D4.2 text files use native line endings). Emits a single private request.
 - `agy_evidence.py`: fail-closed parsing of one complete AGY JSON stream.
   Records reported input/output/thinking/cache/total fields **as reported**,
   plus a hashed session fingerprint and observed tool attempts. Advertised
   tools in `init.tools` are not counted as attempted tools.
 - `controller.py ingest`: associates a private request with an
-  operator-supplied raw stream and saves raw bytes, response and receipt in
-  a new private directory. Missing/malformed streams and attempted tools
-  are quarantined. A clean receipt is **accepted for review**, not scored.
+  operator-supplied raw stream and saves the exact request, raw bytes, response
+  and receipt in a new private directory. Malformed existing streams and
+  attempted tools are quarantined; missing or oversized inputs are rejected
+  before capture and must be recorded separately by the operator. A clean receipt is **accepted for review**, not scored.
   Association with the actual dispatched prompt is not cryptographically
   proven. The controller never edits or approves the D4.2 evidence template.
 - `roles.py` and `controller.py role`: build separate offline packets for
   workflow IR (assigned policy and visible checks, never hidden checks) and
   neutral outcome assessment (canonical packet, no arm label). Consume only
-  a matching, non-quarantined private receipt and submission hash.
+  a matching, non-quarantined private receipt, reconstructed from the retained
+  request and raw stream, exact response bytes, source kit pins and valid phase.
+  First-submission requests must also match their source-derived assignment.
   Assessors must be separately authorized and blinded operationally;
   packet layout cannot prove identity, blindness or independence.
 - `controller.py repair`: produces an offline participant repair request from the
   same assigned materials, the exact earlier accepted source and a distinct
   accepted IR response. Requires bounded, numbered, structured review findings,
-  checks source SHA-256 linkage and supports at most two review/repair rounds.
+  checks source SHA-256 linkage and distinct observed session fingerprints
+  for the participant and reviewer; supports at most two review/repair rounds.
   Empty findings stop repair. Review feedback still requires human leakage review;
   these checks cannot detect every hidden-test hint.
 - `audit.py`: detects repeated hashed AGY session IDs and rejects
-  quarantined/incomplete receipts. Distinct session IDs alone do not prove
+  quarantined/invalid-phase receipts and duplicate participant/IR rounds.
+  It is a receipt-level diagnostic, not a complete chain, schedule or assessor
+  reconciliation. Distinct session IDs alone do not prove
   independent assessors or separated agent memories.
 - `supervisor.py` and `process_probe.py`: bounded **local synthetic**
   process supervision and Windows tree-termination check. They are not
@@ -72,13 +80,18 @@ python research/evaluations/d4-3b/controller.py prepare $draft $runId $request
 This seed is only a **synthetic draft**; it is not approved as the live seed.
 The emitted `private-request.json` contains the complete participant
 prompt: do not publish it or supply the draft root to any participant.
+Use only controller-owned, access-restricted directories and prevent concurrent
+modification. Directory creation mode is not a Windows ACL guarantee. The
+offline v2 receipt format requires the retained request and raw stream; v1
+synthetic receipts are not compatible. Hashes detect inconsistent files, not
+a coordinated rewrite of all evidence by a privileged operator.
 
 Only after independently authorized activity exists, the operator can
 capture an AGY `--output-format stream-json` transcript separately and
 run `controller.py ingest <private-request.json> <raw.jsonl> <new-output>`.
 For implementation submissions only, `controller.py role <draft> <run-id>
 workflow_review <private-receipt-dir> <new-output>` prepares a distinct
-IR request. `outcome_assessment` instead prepares the neutral assessor
+IR request. For either track, `outcome_assessment` prepares the neutral assessor
 packet. Never send an assessor packet or hidden check to an implementer.
 For a correction round, `controller.py repair <draft> <run-id>
 <participant-receipt-dir> <review-receipt-dir> <new-output>` creates a

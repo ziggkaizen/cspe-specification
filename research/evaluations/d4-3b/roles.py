@@ -6,30 +6,33 @@ import json
 from pathlib import Path
 
 from controller import (SCHEMA, RUN_ID, digest, json_data,
-                        new_output, require, validate_kit)
+                        new_output, require, validate_kit, kit_digest,
+                        read_private, receipt_for, MAX_STREAM, participant_payload, redirected)
 from request import prepare_request
 
 ROLES = {"workflow_review": "reviewers", "outcome_assessment": "assessors"}
 
 
-def verified_submission(directory, run_id, role):
-    require(not Path(directory).is_symlink(), "redirected submission folder")
+def verified_submission(directory, run_id, role, root, manifest, row):
+    require(not redirected(Path(directory)), "redirected submission folder")
     directory = Path(directory).resolve()
-    receipt_file = directory / "receipt.json"
-    response_file = directory / "private-response.txt"
-    require(directory.is_dir() and
-            all(p.is_file() and not p.is_symlink()
-                for p in (receipt_file, response_file)), "missing submission")
-    require(receipt_file.stat().st_size <= 100_000 and
-            response_file.stat().st_size <= 300_000, "submission too large")
-    receipt = json.loads(receipt_file.read_text(encoding="utf-8"))
-    submitted = response_file.read_bytes()
-    require(receipt.get("schema") == SCHEMA and
-            receipt.get("run_id") == run_id and
-            receipt.get("role") == role and
-            receipt.get("status") == "accepted_for_review" and
-            receipt.get("response_sha256") == digest(submitted),
-            "submission receipt mismatch")
+    receipt_bytes = read_private(directory / "receipt.json", 100_000)
+    receipt = json.loads(receipt_bytes)
+    submitted = read_private(directory / "private-response.txt", 300_000)
+    request_bytes = read_private(directory / "private-request.json", 2_000_000)
+    raw = read_private(directory / "private-stream.jsonl", MAX_STREAM)
+    reconstructed, response = receipt_for(request_bytes, raw)
+    require(receipt_bytes == json_data(reconstructed) and
+            receipt["run_id"] == run_id and receipt["role"] == role and
+            receipt["track"] == row["track"] and
+            receipt["manifest_sha256"] == digest(json_data(manifest)) and
+            receipt["kit_sha256"] == kit_digest(root) and
+            receipt["status"] == "accepted_for_review" and
+            response is not None and submitted == response.encode("utf-8"),
+            "submission receipt or source mismatch")
+    if role == "participant" and receipt["round"] == 0:
+        require(json.loads(request_bytes) == participant_payload(root, row, manifest),
+                "initial request differs from assigned materials")
     return directory, receipt, submitted
 
 
@@ -44,7 +47,7 @@ def prepare_role(draft, run_id, role, prior_receipt_dir, out):
         require(matches[0]["track"] == "implementation",
                 "workflow review requires implementation")
     previous, receipt, submitted = verified_submission(
-        prior_receipt_dir, run_id, "participant")
+        prior_receipt_dir, run_id, "participant", root, manifest, matches[0])
     prior_round = receipt.get("round")
     require(type(prior_round) is int and 0 <= prior_round <= 2,
             "unrecognized submission round")
@@ -88,6 +91,7 @@ def prepare_role(draft, run_id, role, prior_receipt_dir, out):
         "source_submission_sha256": digest(submitted),
         "role_packet_sha256": digest(packet_bytes),
         "manifest_sha256": digest(json_data(manifest)),
+        "kit_sha256": kit_digest(root),
         "operator_status": "not_dispatched",
         "live_gate": "BLOCKED",
     }
@@ -100,17 +104,20 @@ def prepare_role(draft, run_id, role, prior_receipt_dir, out):
 def prepare_repair(draft, run_id, participant_receipt_dir, review_receipt_dir, out):
     require(isinstance(run_id, str) and RUN_ID.fullmatch(run_id), "invalid run id")
     root, schedule, manifest = validate_kit(draft)
-    require(any(row["run_id"] == run_id and row["track"] == "implementation"
-                for row in schedule), "repair requires implementation")
+    matches = [row for row in schedule if row["run_id"] == run_id and
+               row["track"] == "implementation"]
+    require(len(matches) == 1, "repair requires implementation")
     participant_dir, participant, prior_code = verified_submission(
-        participant_receipt_dir, run_id, "participant")
+        participant_receipt_dir, run_id, "participant", root, manifest, matches[0])
     reviewer_dir, review, feedback = verified_submission(
-        review_receipt_dir, run_id, "workflow_review")
+        review_receipt_dir, run_id, "workflow_review", root, manifest, matches[0])
     round_number = review.get("round")
     require(type(round_number) is int and 1 <= round_number <= 2 and
             participant.get("round") == round_number - 1 and
             review.get("source_submission_sha256") == digest(prior_code) and
-            review.get("phase") == "ir", "review is not linked to prior patch")
+            review.get("phase") == "ir" and
+            review["session_sha256"] != participant["session_sha256"],
+            "review is not distinct and linked to prior patch")
     feedback_json = json.loads(feedback.decode("utf-8"))
     require(type(feedback_json) is dict and
             set(feedback_json) == {"findings"} and
@@ -152,6 +159,7 @@ def prepare_repair(draft, run_id, participant_receipt_dir, review_receipt_dir, o
         "source_submission_sha256": digest(prior_code),
         "review_source_sha256": digest(feedback),
         "manifest_sha256": digest(json_data(manifest)),
+        "kit_sha256": kit_digest(root),
         "operator_status": "not_dispatched",
         "live_gate": "BLOCKED",
     }

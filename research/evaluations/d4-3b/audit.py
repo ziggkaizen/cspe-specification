@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from controller import SCHEMA
+from controller import SCHEMA, RUN_ID, validate_phase
 
 
 def audit(paths):
@@ -14,9 +14,9 @@ def audit(paths):
     roles = {}
     for path in paths:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        if data.get("schema") != SCHEMA:
+        if type(data) is not dict or data.get("schema") != SCHEMA:
             raise ValueError("wrong schema")
-        if data.get("status") != "accepted_for_review":
+        if data.get("status") != "accepted_for_review" or data.get("live_gate") != "BLOCKED":
             raise ValueError("quarantined or incomplete receipt")
         fingerprint = data.get("session_sha256")
         if not isinstance(fingerprint, str) or len(fingerprint) != 64 or any(
@@ -29,10 +29,11 @@ def audit(paths):
         if role not in ("participant", "workflow_review", "outcome_assessment"):
             raise ValueError("unknown role")
         run_id = data.get("run_id")
-        phase = data.get("phase")
-        if not isinstance(run_id, str) or not run_id:
+        validate_phase(data)
+        phase = data["phase"]
+        if not isinstance(run_id, str) or not RUN_ID.fullmatch(run_id):
             raise ValueError("missing run id")
-        key = (run_id, role, phase)
+        key = (run_id, role, phase, data["round"])
         if role != "outcome_assessment" and key in allocations:
             raise ValueError("duplicate participant or review phase")
         allocations.add(key)

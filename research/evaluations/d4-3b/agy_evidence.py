@@ -15,12 +15,14 @@ def require(condition, message):
 
 def parse(raw):
     events = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    require(all(type(e) is dict for e in events), "invalid event object")
     require(events and events[0]["event"] == "init" and
             events[-1]["event"] == "result", "incomplete stream")
     require(sum(e["event"] == "init" for e in events) == 1 and
             sum(e["event"] == "result" for e in events) == 1, "multiple sessions")
     init = events[0]
     result = events[-1]["result"]
+    require(type(init.get("init")) is dict and type(result) is dict, "invalid init or result")
     session = init["conversation_id"]
     require(isinstance(session, str) and session, "missing session")
     require(result["conversation_id"] == session, "session mismatch")
@@ -29,12 +31,15 @@ def parse(raw):
     for e in events[1:-1]:
         require(e["event"] == "step_update", "unknown event")
         step = e["step_update"]
+        require(type(step) is dict and type(step.get("step_type")) is str, "invalid step")
         require(step["conversation_id"] == session, "session mismatch")
         if step["step_type"] == "tool":
             index = step["step_index"]
             require(type(index) is int and index >= 0, "invalid step index")
+            require(type(step.get("state")) is str, "invalid tool state")
             attempts.setdefault(index, set()).add(step["state"])
     usage = result["usage"]
+    require(type(usage) is dict and type(result.get("status")) is str, "invalid result fields")
     for field in FIELDS:
         require(type(usage.get(field)) is int and usage[field] >= 0,
                 "missing or invalid usage: " + field)

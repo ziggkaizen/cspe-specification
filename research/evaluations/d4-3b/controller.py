@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "d4-2"))
@@ -16,7 +17,7 @@ import pilot
 from agy_evidence import parse as parse_agy
 from request import prepare_request, TRACKS
 
-SCHEMA = "cspe-d43d-offline-1"
+SCHEMA = "cspe-d43d-offline-2"
 RUN_ID = re.compile(r"[0-9a-f]{20}\Z")
 MAX_STREAM = 10_000_000
 
@@ -35,8 +36,14 @@ def json_data(obj):
                        indent=2, allow_nan=False) + "\n").encode("utf-8")
 
 
+def redirected(path):
+    return path.is_symlink() or getattr(path, "is_junction", lambda: False)()
+
+
 def checked_root(path):
-    path = Path(path).resolve()
+    path = Path(path)
+    require(not redirected(path), "redirected source")
+    path = path.resolve()
     require(path.is_dir() and path != pilot.ROOT and
             pilot.ROOT not in path.parents, "source must be outside repository")
     return path
@@ -57,10 +64,31 @@ def new_output(path, *sources):
     return path
 
 
+def validate_phase(record):
+    require(type(record) is dict, "invalid record")
+    track, role, phase, number = (record.get(k) for k in
+                                  ("track", "role", "phase", "round"))
+    require(all(type(value) is str for value in (track, role, phase)) and
+            track in TRACKS and type(number) is int, "invalid track, role, phase or round")
+    allowed = {
+        ("interpretation", "participant", "interpretation"): (0,),
+        ("interpretation", "outcome_assessment", "assessment"): (0,),
+        ("implementation", "participant", "initial"): (0,),
+        ("implementation", "participant", "repair"): (1, 2),
+        ("implementation", "workflow_review", "ir"): (1, 2),
+        ("implementation", "outcome_assessment", "assessment"): (0, 1, 2),
+    }
+    require(number in allowed.get((track, role, phase), ()), "invalid role/phase/round")
+
+
+def kit_digest(root):
+    return digest(json_data(pilot.read(root / "bundle-hashes.json")))
+
+
 def validate_kit(root):
     root = checked_root(root)
     for path in root.rglob("*"):
-        require(not path.is_symlink(), "symlink inside draft pilot")
+        require(not redirected(path), "redirected entry inside draft pilot")
     manifest = pilot.read(root / "manifest.json")
     expected = pilot.manifest()
     require(manifest == expected, "draft manifest or source pins changed")
@@ -78,6 +106,13 @@ def validate_kit(root):
     require(saved == actual, "pilot kit custody/hash mismatch")
     require(evidence["protocol"]["profile"] == "agent-reduced" and
             len(schedule) == 18, "only 9+9 reduced dry-run profile is supported")
+    # The local hash inventory is not an independent trust anchor.
+    # Reproduce the pristine draft using the pinned source and recorded seed.
+    with tempfile.TemporaryDirectory() as temp:
+        reference = pilot.prepare(Path(temp) / "reference",
+                                  evidence["protocol"]["seed"], "agent-reduced")
+        require(saved == pilot.read(reference / "bundle-hashes.json"),
+                "draft differs from source-derived pristine kit")
     return root, schedule, manifest
 
 
@@ -88,56 +123,62 @@ def prepare(root, run_id, out):
     rows = [row for row in schedule if row["run_id"] == run_id]
     require(len(rows) == 1 and rows[0]["track"] in TRACKS and
             rows[0]["status"] == "not_started", "unsupported or active allocation")
-    bundle = root / "participants" / run_id
-    request = prepare_request(bundle, rows[0]["track"])
+    payload = participant_payload(root, rows[0], manifest)
     target = new_output(out, root)
-    payload = {
-        "schema": SCHEMA,
-        "run_id": run_id,
-        "track": rows[0]["track"],
-        "role": "participant",
-        "phase": "initial" if rows[0]["track"] == "implementation" else "interpretation",
-        "round": 0,
-        "manifest_sha256": digest(json_data(manifest)),
-        "prompt": request["prompt"],
-        "prompt_sha256": request["prompt_sha256"],
-        "file_sha256": request["file_sha256"],
-        "operator_status": "not_dispatched",
-        "live_gate": "BLOCKED",
-    }
     (target / "private-request.json").write_bytes(json_data(payload))
     return {"request_sha256": digest(json_data(payload)),
             "prompt_sha256": payload["prompt_sha256"],
             "track": payload["track"], "live_gate": "BLOCKED"}
 
 
-def ingest(private_request, stream, out):
-    request_path = Path(private_request).resolve()
-    stream_path = Path(stream).resolve()
-    require(request_path.is_file() and stream_path.is_file() and
-            not Path(private_request).is_symlink() and
-            not Path(stream).is_symlink(), "missing or redirected input")
-    require(request_path.stat().st_size <= 2_000_000 and
-            stream_path.stat().st_size <= MAX_STREAM, "input too large")
-    request_bytes = request_path.read_bytes()
+
+def participant_payload(root, row, manifest):
+    request = prepare_request(root / "participants" / row["run_id"], row["track"])
+    return {
+        "schema": SCHEMA,
+        "run_id": row["run_id"],
+        "track": row["track"],
+        "role": "participant",
+        "phase": "initial" if row["track"] == "implementation" else "interpretation",
+        "round": 0,
+        "manifest_sha256": digest(json_data(manifest)),
+        "kit_sha256": kit_digest(root),
+        "prompt": request["prompt"],
+        "prompt_sha256": request["prompt_sha256"],
+        "file_sha256": request["file_sha256"],
+        "operator_status": "not_dispatched",
+        "live_gate": "BLOCKED",
+    }
+
+def read_private(path, maximum):
+    path = Path(path)
+    require(not redirected(path) and path.is_file(), "missing or redirected input")
+    path = path.resolve()
+    require(pilot.ROOT not in path.parents, "private input must be outside repository")
+    require(path.stat().st_size <= maximum, "input too large")
+    return path.read_bytes()
+
+
+def receipt_for(request_bytes, raw):
     request = json.loads(request_bytes)
-    require(request.get("schema") == SCHEMA and
+    require(type(request) is dict and request.get("schema") == SCHEMA and
             request.get("live_gate") == "BLOCKED" and
             request.get("operator_status") == "not_dispatched" and
-            request.get("track") in TRACKS and
             isinstance(request.get("run_id"), str) and
-            RUN_ID.fullmatch(request["run_id"]) and
-            request.get("role", "participant") in ("participant", "workflow_review", "outcome_assessment"), "unexpected request")
-    require(isinstance(request.get("prompt"), str), "invalid prompt")
-    require(digest(request["prompt"].encode("utf-8")) ==
-            request["prompt_sha256"], "request prompt modified")
-    raw = stream_path.read_bytes()
+            RUN_ID.fullmatch(request["run_id"]), "unexpected request")
+    validate_phase(request)
+    for name in ("manifest_sha256", "kit_sha256"):
+        require(isinstance(request.get(name), str) and
+                re.fullmatch(r"[0-9a-f]{64}", request[name]), "missing source pin")
+    require(isinstance(request.get("prompt"), str) and
+            digest(request["prompt"].encode("utf-8")) == request.get("prompt_sha256"),
+            "request prompt modified")
     error = None
     parsed = None
     response = None
     try:
         parsed = parse_agy(raw)
-        result = json.loads(raw.splitlines()[-1])["result"]
+        result = json.loads([line for line in raw.splitlines() if line.strip()][-1])["result"]
         response = result["response"]
         require(digest(response.encode("utf-8")) ==
                 parsed["response_sha256"], "response hash mismatch")
@@ -145,14 +186,13 @@ def ingest(private_request, stream, out):
         error = type(exc).__name__
     accepted = (parsed is not None and parsed["status"] == "SUCCESS" and
                 parsed["tool_free_observed"] and not error)
-    target = new_output(out, request_path, stream_path)
-    (target / "private-stream.jsonl").write_bytes(raw)
-    if response is not None:
-        (target / "private-response.txt").write_bytes(response.encode("utf-8"))
     receipt = {
         "schema": SCHEMA,
         "run_id": request["run_id"],
-        "role": request.get("role", "participant"),
+        "track": request["track"],
+        "role": request["role"],
+        "manifest_sha256": request["manifest_sha256"],
+        "kit_sha256": request["kit_sha256"],
         "phase": request.get("phase"),
         "round": request.get("round"),
         "request_sha256": digest(request_bytes),
@@ -173,6 +213,18 @@ def ingest(private_request, stream, out):
         "assessment": "not_performed",
         "live_gate": "BLOCKED",
     }
+    return receipt, response
+
+
+def ingest(private_request, stream, out):
+    request_bytes = read_private(private_request, 2_000_000)
+    raw = read_private(stream, MAX_STREAM)
+    receipt, response = receipt_for(request_bytes, raw)
+    target = new_output(out, private_request, stream)
+    (target / "private-request.json").write_bytes(request_bytes)
+    (target / "private-stream.jsonl").write_bytes(raw)
+    if response is not None:
+        (target / "private-response.txt").write_bytes(response.encode("utf-8"))
     (target / "receipt.json").write_bytes(json_data(receipt))
     return receipt
 
