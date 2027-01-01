@@ -148,7 +148,7 @@ def ingest(private_request, stream, out):
     target = new_output(out, request_path, stream_path)
     (target / "private-stream.jsonl").write_bytes(raw)
     if response is not None:
-        (target / "private-response.txt").write_text(response, encoding="utf-8")
+        (target / "private-response.txt").write_bytes(response.encode("utf-8"))
     receipt = {
         "schema": SCHEMA,
         "run_id": request["run_id"],
