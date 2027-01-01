@@ -7,7 +7,7 @@ Use AGY 1.6.7 directly, model gemini-4-neon, existing Google subscription, zero 
 
 Owner-provided help advertises --print, --no-server, --sandbox, --settings, --disable-slash-commands, --print-timeout and stream-json. None proves isolation, cancellation or per-turn token accounting. Account quota is not token usage. ACP is deferred to avoid a custom client.
 
-First use qualify.py for passive inventory. It invokes only allowlisted help/version commands, exports no raw output or paths, and never dispatches a model. A positive flag check is not runtime qualification. Inspect MCP and customizations locally; do not export credentials or global configuration.
+First use `host_probe.py --direct --out <new ZIP outside repo>` for passive inventory. It invokes only allowlisted help/version commands, exports no raw output or paths, and never dispatches a model. A positive flag check is not runtime qualification. Inspect MCP and customizations locally; do not export credentials or global configuration.
 
 Reuse smoke.py for synthetic material. Before active probes, establish independent containment (including direct file tools, shell, network and MCP), included-plan routing and owner release. Proposed maximum two fresh turns, five minutes each, no retries, no real project files. Stop on unauthorized access or uncertain billing. Verify actual cancellation separately; a timeout flag alone is insufficient. Preserve missing telemetry reasons. No scored run authorized. Q6/Q7 remain unchanged.
 
