@@ -9,7 +9,7 @@ No empirical agent/human result or live-run authorization.
 
 ## Owner decision and scope
 
-**Current authority:** [Direct CLI amendment](direct-cli-amendment.md) supersedes the historical T3 choice and hard token ceilings below. Use `host_probe.py --direct --out <new ZIP outside repo>` for the current passive inventory.
+**Current authority:** [Direct CLI amendment](direct-cli-amendment.md) and [text-only amendment](text-pilot-amendment.md) supersede the historical T3 and autonomous-agent choices below. The [offline controller](CONTROLLER.md) is prepared for synthetic custody and assessment packets, not live dispatch. Use `host_probe.py --direct --out <new ZIP outside repo>` for the current passive inventory.
 
 Owner approved on 2026-12-31: T3 Code (interface) with Antigravity
 (agent harness), Gemini 4 Neon if available, 18 agent allocations plus
