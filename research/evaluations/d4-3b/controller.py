@@ -95,6 +95,9 @@ def prepare(root, run_id, out):
         "schema": SCHEMA,
         "run_id": run_id,
         "track": rows[0]["track"],
+        "role": "participant",
+        "phase": "initial" if rows[0]["track"] == "implementation" else "interpretation",
+        "round": 0,
         "manifest_sha256": digest(json_data(manifest)),
         "prompt": request["prompt"],
         "prompt_sha256": request["prompt_sha256"],
@@ -123,7 +126,8 @@ def ingest(private_request, stream, out):
             request.get("operator_status") == "not_dispatched" and
             request.get("track") in TRACKS and
             isinstance(request.get("run_id"), str) and
-            RUN_ID.fullmatch(request["run_id"]), "unexpected request")
+            RUN_ID.fullmatch(request["run_id"]) and
+            request.get("role", "participant") in ("participant", "workflow_review", "outcome_assessment"), "unexpected request")
     require(isinstance(request.get("prompt"), str), "invalid prompt")
     require(digest(request["prompt"].encode("utf-8")) ==
             request["prompt_sha256"], "request prompt modified")
@@ -148,6 +152,9 @@ def ingest(private_request, stream, out):
     receipt = {
         "schema": SCHEMA,
         "run_id": request["run_id"],
+        "role": request.get("role", "participant"),
+        "phase": request.get("phase"),
+        "round": request.get("round"),
         "request_sha256": digest(request_bytes),
         "stream_sha256": digest(raw),
         "response_sha256": digest(response.encode("utf-8")) if
