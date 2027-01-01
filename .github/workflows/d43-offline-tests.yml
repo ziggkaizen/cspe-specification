@@ -1,0 +1,30 @@
+name: D4 offline tests
+
+on:
+  pull_request:
+    paths:
+      - "research/evaluations/d4-2/**"
+      - "research/evaluations/d4-3b/**"
+      - ".github/workflows/d43-offline-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: D4.3 qualification and controller tests
+        run: python -m unittest discover -s research/evaluations/d4-3b -v
+      - name: D4.2 pilot regression tests
+        run: python -m unittest discover -s research/evaluations/d4-2 -v
