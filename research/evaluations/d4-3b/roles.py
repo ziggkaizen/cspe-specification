@@ -13,6 +13,7 @@ ROLES = {"workflow_review": "reviewers", "outcome_assessment": "assessors"}
 
 
 def verified_submission(directory, run_id, role):
+    require(not Path(directory).is_symlink(), "redirected submission folder")
     directory = Path(directory).resolve()
     receipt_file = directory / "receipt.json"
     response_file = directory / "private-response.txt"
