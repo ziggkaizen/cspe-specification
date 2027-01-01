@@ -1,0 +1,63 @@
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from controller import ingest, pilot, prepare
+from roles import prepare_role
+
+
+class RoleTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.draft = pilot.prepare(self.root / "pilot", 4129, "agent-reduced")
+        schedule = pilot.read(self.draft / "allocation-key.json")
+        self.run_id = next(x["run_id"] for x in schedule
+                           if x["track"] == "implementation")
+        prepare(self.draft, self.run_id, self.root / "participant-request")
+        stream_dir = self.root / "stream"
+        stream_dir.mkdir()
+        events = [
+            {"event": "init", "conversation_id": "session-1",
+             "init": {"model": "gemini-4-neon"}},
+            {"event": "result", "result": {
+                "conversation_id": "session-1", "status": "SUCCESS",
+                "response": "def evaluate(data): return True",
+                "duration_seconds": 1.5, "num_turns": 1,
+                "usage": {"input_tokens": 100, "output_tokens": 20,
+                          "thinking_tokens": 5, "cache_read_tokens": 0,
+                          "total_tokens": 120}}},
+        ]
+        (stream_dir / "raw.jsonl").write_text(
+            "\n".join(json.dumps(e) for e in events) + "\n")
+        ingest(self.root / "participant-request" / "private-request.json",
+               stream_dir / "raw.jsonl", self.root / "receipt")
+
+    def test_independent_packets_and_separate_hidden_checks(self):
+        ir = prepare_role(self.draft, self.run_id, "workflow_review",
+                          self.root / "receipt", self.root / "review")
+        assessment = prepare_role(self.draft, self.run_id, "outcome_assessment",
+                                  self.root / "receipt", self.root / "assess")
+        self.assertEqual(ir["live_gate"], "BLOCKED")
+        self.assertEqual(assessment["live_gate"], "BLOCKED")
+        ir_text = pilot.read(self.root / "review" / "private-request.json")
+        assessment_text = pilot.read(self.root / "assess" / "private-request.json")
+        self.assertIn("visible", ir_text["prompt"])
+        self.assertNotIn('"checks"', ir_text["prompt"])
+        self.assertIn('"checks"', assessment_text["prompt"])
+        self.assertNotIn('"policy"', assessment_text["prompt"])
+        self.assertNotIn('"arm"', assessment_text["prompt"])
+
+    def test_tampering_rejected(self):
+        path = self.root / "receipt" / "private-response.txt"
+        path.write_text("tampered")
+        with self.assertRaises(ValueError):
+            prepare_role(self.draft, self.run_id, "workflow_review",
+                         self.root / "receipt", self.root / "review")
+
+    def test_unknown_role_rejected(self):
+        with self.assertRaises(ValueError):
+            prepare_role(self.draft, self.run_id, "participant",
+                         self.root / "receipt", self.root / "invalid")
