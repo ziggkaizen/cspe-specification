@@ -124,6 +124,7 @@ def ingest(private_request, stream, out):
             request.get("track") in TRACKS and
             isinstance(request.get("run_id"), str) and
             RUN_ID.fullmatch(request["run_id"]), "unexpected request")
+    require(isinstance(request.get("prompt"), str), "invalid prompt")
     require(digest(request["prompt"].encode("utf-8")) ==
             request["prompt_sha256"], "request prompt modified")
     raw = stream_path.read_bytes()
@@ -140,7 +141,7 @@ def ingest(private_request, stream, out):
         error = type(exc).__name__
     accepted = (parsed is not None and parsed["status"] == "SUCCESS" and
                 parsed["tool_free_observed"] and not error)
-    target = new_output(out, request_path.parent, stream_path.parent)
+    target = new_output(out, request_path, stream_path)
     (target / "private-stream.jsonl").write_bytes(raw)
     if response is not None:
         (target / "private-response.txt").write_text(response, encoding="utf-8")
