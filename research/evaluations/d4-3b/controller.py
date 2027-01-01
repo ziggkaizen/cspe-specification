@@ -1,4 +1,4 @@
-"""D4.3d offline pilot controller: prepare one assignment, ingest one AGY stream.
+"""D4.3d offline pilot controller: participant, review, repair and receipt packets.
 
 Does NOT dispatch a model, run generated code, score outcomes or admit a pilot.
 Generated requests and raw streams are private controller artifacts.
