@@ -156,6 +156,8 @@ def ingest(private_request, stream, out):
         "phase": request.get("phase"),
         "round": request.get("round"),
         "request_sha256": digest(request_bytes),
+        "source_submission_sha256": request.get("source_submission_sha256"),
+        "review_source_sha256": request.get("review_source_sha256"),
         "stream_sha256": digest(raw),
         "response_sha256": digest(response.encode("utf-8")) if
             response is not None else None,
