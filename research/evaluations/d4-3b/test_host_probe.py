@@ -37,7 +37,7 @@ class HostProbe(unittest.TestCase):
             }[cmd]
             return subprocess.CompletedProcess(args,0,output,b"PRIVATE_TOKEN=abcdef")
         report=p.inventory(lambda name:name,run)
-        self.assertEqual(len(seen),len(p.PROBES))
+        self.assertEqual(len(seen),9)
         self.assertTrue(all(a[1:] in {v[1] for v in p.PROBES.values()} for a in seen))
         start=next(v for v in report["probes"] if v["probe"]=="thread-start-help")
         self.assertIn("--provider",start["flags"])
@@ -66,8 +66,37 @@ class HostProbe(unittest.TestCase):
         self.assertEqual(response["flags"],[])
         self.assertNotIn("secret",json.dumps(response))
 
+    def test_direct_allowlist(self):
+        seen = []
+        def resolve(name):
+            self.assertEqual(name, "agy")
+            return name
+        def run(args, **kwargs):
+            seen.append(tuple(args[1:]))
+            output = b"1.6.7" if args[1:] == ["--version"] else b"acp usage mcp models --print-timeout --sandbox-extra"
+            return subprocess.CompletedProcess(args, 0, output, b"SECRET")
+        report = p.inventory(resolve, run, direct=True)
+        self.assertEqual(seen, [("--version",), ("--help",),
+                                ("help","acp"), ("help","usage"), ("help","mcp"), ("help","models")])
+        self.assertTrue(report["expected_version_match"])
+        self.assertEqual(report["live_gate"], "BLOCKED")
+        self.assertNotIn("SECRET", json.dumps(report))
+        flags = report["probes"][1]["flags"]
+        self.assertIn("--print-timeout", flags)
+        self.assertNotIn("--print", flags)
+        self.assertNotIn("--sandbox", flags)
+
+    def test_direct_unadvertised(self):
+        seen = []
+        def run(args, **kwargs):
+            seen.append(tuple(args[1:]))
+            return subprocess.CompletedProcess(args, 0, b"old interface", b"")
+        report = p.inventory(lambda _: "agy", run, direct=True)
+        self.assertEqual(seen, [("--version",), ("--help",)])
+        self.assertFalse(report["expected_version_match"])
+
     def test_one_zip_no_overwrite(self):
-        report=p.inventory(lambda _:None)
+        report=p.inventory(lambda _:None, direct=True)
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/"probe.zip"
             p.write_report(report,path)
