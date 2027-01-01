@@ -24,7 +24,7 @@ class RoleTests(unittest.TestCase):
              "init": {"model": "gemini-4-neon"}},
             {"event": "result", "result": {
                 "conversation_id": "session-1", "status": "SUCCESS",
-                "response": "def evaluate(data): return True",
+                "response": "def evaluate(data):\n    return True\n",
                 "duration_seconds": 1.5, "num_turns": 1,
                 "usage": {"input_tokens": 100, "output_tokens": 20,
                           "thinking_tokens": 5, "cache_read_tokens": 0,
@@ -44,11 +44,13 @@ class RoleTests(unittest.TestCase):
         self.assertEqual(assessment["live_gate"], "BLOCKED")
         ir_text = pilot.read(self.root / "review" / "private-request.json")
         assessment_text = pilot.read(self.root / "assess" / "private-request.json")
-        self.assertIn("visible", ir_text["prompt"])
-        self.assertNotIn('"checks"', ir_text["prompt"])
-        self.assertIn('"checks"', assessment_text["prompt"])
-        self.assertNotIn('"policy"', assessment_text["prompt"])
-        self.assertNotIn('"arm"', assessment_text["prompt"])
+        ir_material = json.loads(ir_text["prompt"].split("\\n", 1)[1])["role_packet"]
+        assessor_material = json.loads(assessment_text["prompt"].split("\\n", 1)[1])["role_packet"]
+        self.assertIn("visible", ir_material)
+        self.assertNotIn("checks", ir_material)
+        self.assertIn("checks", assessor_material)
+        self.assertNotIn("policy", assessor_material)
+        self.assertNotIn("arm", assessor_material)
 
     def test_tampering_rejected(self):
         path = self.root / "receipt" / "private-response.txt"
