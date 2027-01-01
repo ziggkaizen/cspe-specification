@@ -1,0 +1,72 @@
+"""Offline AGY stream evidence parser. Never dispatch or execute generated code."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+FIELDS = ("input_tokens", "output_tokens", "thinking_tokens",
+          "cache_read_tokens", "total_tokens")
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def parse(raw):
+    events = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    require(events and events[0]["event"] == "init" and
+            events[-1]["event"] == "result", "incomplete stream")
+    require(sum(e["event"] == "init" for e in events) == 1 and
+            sum(e["event"] == "result" for e in events) == 1, "multiple sessions")
+    init = events[0]
+    result = events[-1]["result"]
+    session = init["conversation_id"]
+    require(isinstance(session, str) and session, "missing session")
+    require(result["conversation_id"] == session, "session mismatch")
+    require(init["init"]["model"] == "gemini-4-neon", "model mismatch")
+    attempts = {}
+    for e in events[1:-1]:
+        require(e["event"] == "step_update", "unknown event")
+        step = e["step_update"]
+        require(step["conversation_id"] == session, "session mismatch")
+        if step["step_type"] == "tool":
+            index = step["step_index"]
+            require(type(index) is int and index >= 0, "invalid step index")
+            attempts.setdefault(index, set()).add(step["state"])
+    usage = result["usage"]
+    for field in FIELDS:
+        require(type(usage.get(field)) is int and usage[field] >= 0,
+                "missing or invalid usage: " + field)
+    duration = result["duration_seconds"]
+    require(type(duration) in (int, float) and 0 <= duration < float("inf"),
+            "invalid duration")
+    require(result["num_turns"] == 1 and type(result["num_turns"]) is int,
+            "unexpected turn count")
+    require(isinstance(result["response"], str), "invalid response")
+    return {
+        "raw_sha256": hashlib.sha256(raw).hexdigest(),
+        "response_sha256": hashlib.sha256(result["response"].encode()).hexdigest(),
+        "model": init["init"]["model"],
+        "status": result["status"],
+        "duration_seconds": duration,
+        "usage": {field: usage[field] for field in FIELDS},
+        "observed_tool_steps": len(attempts),
+        "tool_error_steps": sum("ERROR" in states for states in attempts.values()),
+        "tool_free_observed": not attempts,
+        "live_gate": "BLOCKED",
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stream", type=Path)
+    args = parser.parse_args()
+    try:
+        print(json.dumps(parse(args.stream.read_bytes()), indent=2, allow_nan=False))
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        parser.exit(1, f"Evidence rejected: {exc}\n")
+
+
+if __name__ == "__main__":
+    main()
