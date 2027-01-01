@@ -4,7 +4,7 @@ import tempfile
 import unittest
 
 from controller import ingest, pilot, prepare
-from roles import prepare_role
+from roles import prepare_role, prepare_repair
 
 
 class RoleTests(unittest.TestCase):
@@ -58,6 +58,42 @@ class RoleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare_role(self.draft, self.run_id, "workflow_review",
                          self.root / "receipt", self.root / "review")
+
+    def test_repair_linkage_and_review_feedback(self):
+        prepare_role(self.draft, self.run_id, "workflow_review",
+                     self.root / "receipt", self.root / "review-request")
+        review_stream = self.root / "review-stream"
+        review_stream.mkdir()
+        finding = {"finding_id": "F01", "evidence": "visible example",
+                   "severity": "material", "description": "Fix boundary"}
+        events = [
+            {"event": "init", "conversation_id": "review-session",
+             "init": {"model": "gemini-4-neon"}},
+            {"event": "result", "result": {
+                "conversation_id": "review-session", "status": "SUCCESS",
+                "response": json.dumps({"findings": [finding]}),
+                "duration_seconds": 2, "num_turns": 1,
+                "usage": {"input_tokens": 40, "output_tokens": 30,
+                          "thinking_tokens": 5, "cache_read_tokens": 0,
+                          "total_tokens": 70}}},
+        ]
+        (review_stream / "raw.jsonl").write_text(
+            "\\n".join(json.dumps(e) for e in events) + "\\n")
+        ingest(self.root / "review-request" / "private-request.json",
+               review_stream / "raw.jsonl", self.root / "review-receipt")
+        result = prepare_repair(
+            self.draft, self.run_id, self.root / "receipt",
+            self.root / "review-receipt", self.root / "repair-request")
+        self.assertEqual(result["round"], 1)
+        packet = pilot.read(self.root / "repair-request" / "private-request.json")
+        self.assertEqual(packet["phase"], "repair")
+        self.assertEqual(packet["round"], 1)
+        self.assertIn("F01", packet["prompt"])
+        self.assertNotIn("oracle.py", packet["prompt"])
+        (self.root / "review-receipt" / "private-response.txt").write_text("tamper")
+        with self.assertRaises(ValueError):
+            prepare_repair(self.draft, self.run_id, self.root / "receipt",
+                           self.root / "review-receipt", self.root / "bad-repair")
 
     def test_unknown_role_rejected(self):
         with self.assertRaises(ValueError):
