@@ -13,8 +13,23 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def strict_json(raw):
+    def unique(pairs):
+        obj = {}
+        for key, value in pairs:
+            require(key not in obj, "duplicate JSON key")
+            obj[key] = value
+        return obj
+    def invalid_constant(value):
+        raise ValueError("non-JSON constant")
+    try:
+        return json.loads(raw, object_pairs_hook=unique, parse_constant=invalid_constant)
+    except RecursionError as exc:
+        raise ValueError("JSON nesting too deep") from exc
+
+
 def parse(raw):
-    events = [json.loads(line) for line in raw.splitlines() if line.strip()]
+    events = [strict_json(line) for line in raw.splitlines() if line.strip()]
     require(all(type(e) is dict for e in events), "invalid event object")
     require(events and events[0]["event"] == "init" and
             events[-1]["event"] == "result", "incomplete stream")
@@ -33,11 +48,11 @@ def parse(raw):
         step = e["step_update"]
         require(type(step) is dict and type(step.get("step_type")) is str, "invalid step")
         require(step["conversation_id"] == session, "session mismatch")
-        if step["step_type"] == "tool":
-            index = step["step_index"]
-            require(type(index) is int and index >= 0, "invalid step index")
-            require(type(step.get("state")) is str, "invalid tool state")
-            attempts.setdefault(index, set()).add(step["state"])
+        require(step["step_type"] == "tool", "unqualified step type")
+        index = step["step_index"]
+        require(type(index) is int and index >= 0, "invalid step index")
+        require(type(step.get("state")) is str and step["state"], "invalid tool state")
+        attempts.setdefault(index, set()).add(step["state"])
     usage = result["usage"]
     require(type(usage) is dict and type(result.get("status")) is str, "invalid result fields")
     for field in FIELDS:

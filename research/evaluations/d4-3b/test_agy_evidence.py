@@ -44,3 +44,20 @@ class EvidenceTests(unittest.TestCase):
             if change == "usage": del events[-1]["result"]["usage"]["thinking_tokens"]
             with self.subTest(change=change), self.assertRaises(ValueError):
                 parse(raw(events))
+
+    def test_unknown_and_ambiguous_step_rejected(self):
+        for kind in ("", "UNKNOWN_TOOL"):
+            events = fixture()
+            events.insert(-1, {"event": "step_update", "step_update": {
+                "conversation_id": "private", "step_type": kind,
+                "step_index": 2, "state": "ACTIVE"}})
+            with self.subTest(kind=kind), self.assertRaises(ValueError):
+                parse(raw(events))
+        events = fixture()
+        events.insert(-1, {"event": "step_update", "step_update": {
+            "conversation_id": "private", "step_type": "tool",
+            "step_index": 2, "state": "ACTIVE"}})
+        ambiguous = raw(events).replace(b'"step_type": "tool"',
+                                        b'"step_type": "tool", "step_type": "text"')
+        with self.assertRaises(ValueError):
+            parse(ambiguous)

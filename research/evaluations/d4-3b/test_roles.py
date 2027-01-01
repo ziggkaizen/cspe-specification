@@ -47,6 +47,14 @@ class RoleTests(unittest.TestCase):
         ir_material = json.loads(ir_text["prompt"].split("\n", 1)[1])["role_packet"]
         assessor_material = json.loads(assessment_text["prompt"].split("\n", 1)[1])["role_packet"]
         self.assertIn("visible", ir_material)
+        visible_files = json.loads(ir_text["prompt"].split("\n", 1)[1])["visible_files"]
+        self.assertEqual(set(visible_files), {"starter.py", "test_visible.py", "visible.json"})
+        for name, content in visible_files.items():
+            self.assertEqual(content, (self.draft / "participants" / self.run_id /
+                                       name).read_bytes().decode("utf-8"))
+        self.assertIn("api_version()", visible_files["test_visible.py"])
+        self.assertIn("pilot-r1", visible_files["test_visible.py"])
+        self.assertNotIn("visible_files", json.loads(assessment_text["prompt"].split("\n", 1)[1]))
         self.assertNotIn("checks", ir_material)
         self.assertIn("checks", assessor_material)
         self.assertNotIn("policy", assessor_material)
@@ -167,3 +175,29 @@ class RoleTests(unittest.TestCase):
         assessment = prepare_role(self.draft, self.run_id, "outcome_assessment",
                                   prior, self.root / "final-assessment")
         self.assertEqual(assessment["round"], 2)
+
+    def test_unlinked_round_two_rejected(self):
+        from controller import digest
+        path = self.root / "participant-request" / "private-request.json"
+        obj = pilot.read(path)
+        obj.update(phase="repair", round=2, prompt="UNASSIGNED",
+                   prompt_sha256=digest(b"UNASSIGNED"))
+        pilot.write(path, obj)
+        with self.assertRaises(ValueError):
+            ingest(path, self.root / "stream" / "raw.jsonl", self.root / "bad")
+
+    def test_forged_parent_reference_cannot_advance(self):
+        from controller import digest
+        path = self.root / "participant-request" / "private-request.json"
+        obj = pilot.read(path)
+        missing = {"directory": str(self.root / "missing"), "receipt_sha256": "a" * 64}
+        obj.update(phase="repair", round=2, prompt="UNASSIGNED",
+                   prompt_sha256=digest(b"UNASSIGNED"),
+                   source_submission_sha256="b" * 64, review_source_sha256="c" * 64,
+                   parent_receipts={"participant": missing, "review": missing})
+        pilot.write(path, obj)
+        result = ingest(path, self.root / "stream" / "raw.jsonl", self.root / "forged")
+        self.assertEqual(result["status"], "accepted_for_review")  # stream only
+        with self.assertRaises(ValueError):
+            prepare_role(self.draft, self.run_id, "outcome_assessment",
+                         self.root / "forged", self.root / "bad")

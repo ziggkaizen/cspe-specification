@@ -14,7 +14,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "d4-2"))
 import pilot
-from agy_evidence import parse as parse_agy
+from agy_evidence import parse as parse_agy, strict_json
 from request import prepare_request, TRACKS
 
 SCHEMA = "cspe-d43d-offline-2"
@@ -160,14 +160,33 @@ def read_private(path, maximum):
 
 
 def receipt_for(request_bytes, raw):
-    request = json.loads(request_bytes)
+    request = strict_json(request_bytes)
     require(type(request) is dict and request.get("schema") == SCHEMA and
             request.get("live_gate") == "BLOCKED" and
             request.get("operator_status") == "not_dispatched" and
             isinstance(request.get("run_id"), str) and
             RUN_ID.fullmatch(request["run_id"]), "unexpected request")
     validate_phase(request)
-    for name in ("manifest_sha256", "kit_sha256"):
+    role, phase = request["role"], request["phase"]
+    parents = request.get("parent_receipts", {})
+    expected_parents = ({"participant", "review"} if phase == "repair" else
+                        {"participant"} if role != "participant" else set())
+    require(type(parents) is dict and set(parents) == expected_parents,
+            "missing or unexpected parent receipts")
+    for parent in parents.values():
+        require(type(parent) is dict and set(parent) == {"directory", "receipt_sha256"} and
+                type(parent["directory"]) is str and Path(parent["directory"]).is_absolute() and
+                type(parent["receipt_sha256"]) is str and
+                re.fullmatch(r"[0-9a-f]{64}", parent["receipt_sha256"]),
+                "invalid parent receipt reference")
+    pins = ["manifest_sha256", "kit_sha256"]
+    if parents:
+        pins.append("source_submission_sha256")
+    if phase == "repair":
+        pins.append("review_source_sha256")
+    if role != "participant":
+        pins.append("role_packet_sha256")
+    for name in pins:
         require(isinstance(request.get(name), str) and
                 re.fullmatch(r"[0-9a-f]{64}", request[name]), "missing source pin")
     require(isinstance(request.get("prompt"), str) and

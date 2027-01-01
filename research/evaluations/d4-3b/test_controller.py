@@ -125,7 +125,7 @@ class ControllerTests(unittest.TestCase):
         prepare(self.draft, self.run_id, self.root / "request")
         request = self.root / "request" / "private-request.json"
         raw = self.root / "raw.jsonl"
-        for i, malformed in enumerate((b'null\n', b'[]\n', b'{"event":"init","init":null}\n{"event":"result","result":null}\n')):
+        for i, malformed in enumerate((b'null\n', b'[]\n', b'{"event":"init","init":null}\n{"event":"result","result":null}\n', b"[" * 100000 + b"]" * 100000)):
             raw.write_bytes(malformed)
             receipt = ingest(request, raw, self.root / f"invalid-{i}")
             self.assertEqual(receipt["status"], "quarantined")

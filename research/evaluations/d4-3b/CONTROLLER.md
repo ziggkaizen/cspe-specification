@@ -24,20 +24,29 @@ routing, cancellation and custody have been verified and frozen.
 - `agy_evidence.py`: fail-closed parsing of one complete AGY JSON stream.
   Records reported input/output/thinking/cache/total fields **as reported**,
   plus a hashed session fingerprint and observed tool attempts. Advertised
-  tools in `init.tools` are not counted as attempted tools.
+  tools in `init.tools` are not counted as attempted tools. Duplicate JSON
+  keys, non-JSON constants and unqualified step types are rejected. Currently
+  only the observed `tool` step type is qualified for offline parsing; additional
+  types require evidence before acceptance.
 - `controller.py ingest`: associates a private request with an
   operator-supplied raw stream and saves the exact request, raw bytes, response
   and receipt in a new private directory. Malformed existing streams and
   attempted tools are quarantined; missing or oversized inputs are rejected
   before capture and must be recorded separately by the operator. A clean receipt is **accepted for review**, not scored.
   Association with the actual dispatched prompt is not cryptographically
-  proven. The controller never edits or approves the D4.2 evidence template.
+  proven. A structurally valid request paired with a clean stream may receive
+  a provisional receipt before its full parent chain is verified; role/repair
+  preparation is the downstream lineage gate. The controller never edits or
+  approves the D4.2 evidence template.
 - `roles.py` and `controller.py role`: build separate offline packets for
-  workflow IR (assigned policy and visible checks, never hidden checks) and
+  workflow IR (assigned policy, exact starter/API and visible tests, never hidden checks) and
   neutral outcome assessment (canonical packet, no arm label). Consume only
   a matching, non-quarantined private receipt, reconstructed from the retained
   request and raw stream, exact response bytes, source kit pins and valid phase.
-  First-submission requests must also match their source-derived assignment.
+  First-submission requests must match their source-derived assignment. Later
+  requests include private parent directory locators and receipt hashes; before
+  downstream role/repair preparation, reconstruct and verify the bounded
+  chain back to the initial assignment, including exact review linkage.
   Assessors must be separately authorized and blinded operationally;
   packet layout cannot prove identity, blindness or independence.
 - `controller.py repair`: produces an offline participant repair request from the
@@ -83,7 +92,10 @@ prompt: do not publish it or supply the draft root to any participant.
 Use only controller-owned, access-restricted directories and prevent concurrent
 modification. Directory creation mode is not a Windows ACL guarantee. The
 offline v2 receipt format requires the retained request and raw stream; v1
-synthetic receipts are not compatible. Hashes detect inconsistent files, not
+synthetic receipts are not compatible. Keep parent receipt folders at their
+original private locations until evaluation is complete; paths occur only in
+private controller metadata, not the participant/reviewer prompt. Hashes
+detect inconsistent files, not
 a coordinated rewrite of all evidence by a privileged operator.
 
 Only after independently authorized activity exists, the operator can
