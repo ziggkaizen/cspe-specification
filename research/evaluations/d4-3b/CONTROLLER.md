@@ -35,6 +35,12 @@ routing, cancellation and custody have been verified and frozen.
   a matching, non-quarantined private receipt and submission hash.
   Assessors must be separately authorized and blinded operationally;
   packet layout cannot prove identity, blindness or independence.
+- `controller.py repair`: produces an offline participant repair request from the
+  same assigned materials, the exact earlier accepted source and a distinct
+  accepted IR response. Requires bounded, numbered, structured review findings,
+  checks source SHA-256 linkage and supports at most two review/repair rounds.
+  Empty findings stop repair. Review feedback still requires human leakage review;
+  these checks cannot detect every hidden-test hint.
 - `audit.py`: detects repeated hashed AGY session IDs and rejects
   quarantined/incomplete receipts. Distinct session IDs alone do not prove
   independent assessors or separated agent memories.
@@ -74,7 +80,10 @@ For implementation submissions only, `controller.py role <draft> <run-id>
 workflow_review <private-receipt-dir> <new-output>` prepares a distinct
 IR request. `outcome_assessment` instead prepares the neutral assessor
 packet. Never send an assessor packet or hidden check to an implementer.
-Before making independence claims, compare actual receipts with
+For a correction round, `controller.py repair <draft> <run-id>
+<participant-receipt-dir> <review-receipt-dir> <new-output>` creates a
+separate participant-only request after verified feedback. Before making
+independence claims, compare actual receipts with
 `audit.py <receipt.json> [<receipt.json> ...]`.
 
 No code in this PR starts `agy`, consumes the Google subscription, invokes
