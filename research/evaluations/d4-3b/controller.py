@@ -190,6 +190,12 @@ def main():
     role.add_argument("role", choices=("workflow_review", "outcome_assessment"))
     role.add_argument("private_receipt_folder", type=Path)
     role.add_argument("new_private_output", type=Path)
+    repair = commands.add_parser("repair")
+    repair.add_argument("draft_kit", type=Path)
+    repair.add_argument("run_id")
+    repair.add_argument("private_participant_receipt", type=Path)
+    repair.add_argument("private_review_receipt", type=Path)
+    repair.add_argument("new_private_output", type=Path)
     capture = commands.add_parser("ingest")
     capture.add_argument("private_request", type=Path)
     capture.add_argument("agy_stream", type=Path)
@@ -203,6 +209,12 @@ def main():
             summary = prepare_role(args.draft_kit, args.run_id, args.role,
                                    args.private_receipt_folder,
                                    args.new_private_output)
+        elif args.action == "repair":
+            from roles import prepare_repair
+            summary = prepare_repair(args.draft_kit, args.run_id,
+                                     args.private_participant_receipt,
+                                     args.private_review_receipt,
+                                     args.new_private_output)
         else:
             summary = ingest(args.private_request, args.agy_stream,
                              args.new_private_output)
