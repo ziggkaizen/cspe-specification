@@ -46,6 +46,7 @@ def parse(raw):
     require(isinstance(result["response"], str), "invalid response")
     return {
         "raw_sha256": hashlib.sha256(raw).hexdigest(),
+        "session_sha256": hashlib.sha256(session.encode("utf-8")).hexdigest(),
         "response_sha256": hashlib.sha256(result["response"].encode()).hexdigest(),
         "model": init["init"]["model"],
         "status": result["status"],
