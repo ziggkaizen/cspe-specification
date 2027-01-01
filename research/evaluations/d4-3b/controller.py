@@ -174,6 +174,12 @@ def main():
     prep.add_argument("draft_kit", type=Path)
     prep.add_argument("run_id")
     prep.add_argument("new_private_output", type=Path)
+    role = commands.add_parser("role")
+    role.add_argument("draft_kit", type=Path)
+    role.add_argument("run_id")
+    role.add_argument("role", choices=("workflow_review", "outcome_assessment"))
+    role.add_argument("private_receipt_folder", type=Path)
+    role.add_argument("new_private_output", type=Path)
     capture = commands.add_parser("ingest")
     capture.add_argument("private_request", type=Path)
     capture.add_argument("agy_stream", type=Path)
@@ -182,6 +188,11 @@ def main():
     try:
         if args.action == "prepare":
             summary = prepare(args.draft_kit, args.run_id, args.new_private_output)
+        elif args.action == "role":
+            from roles import prepare_role
+            summary = prepare_role(args.draft_kit, args.run_id, args.role,
+                                   args.private_receipt_folder,
+                                   args.new_private_output)
         else:
             summary = ingest(args.private_request, args.agy_stream,
                              args.new_private_output)
